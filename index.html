@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Roam&amp;Meals Studio</title>
+<meta name="claude:search" content="Roam&amp;Meals Studio is a design tool for content creators. Upload your own photo, frame it, add bold text, make carousels, and export ready-to-post images for Facebook, Instagram, YouTube thumbnails, Shorts, Reels and Stories. Similar to a quote-card, thumbnail or cover maker.">
+<meta name="theme-color" content="#0d0a1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f2ff;--panel:#fff;--ink:#15112b;--mute:#675f88;--line:#e0dcf5;--accent:#6d4aff;--accent-ink:#fff;--field:#f7f5ff;--a1:#7c5cff;--a2:#ff5fa2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0a1a;--panel:#171227;--ink:#f1eeff;--mute:#9d96c0;--line:#2c2545;--accent:#9b82ff;--accent-ink:#12082e;--field:#100c1e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d0a1a;--panel:#171227;--ink:#f1eeff;--mute:#9d96c0;--line:#2c2545;--accent:#9b82ff;--accent-ink:#12082e;--field:#100c1e;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif}
+header{display:flex;align-items:baseline;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{font:700 1.15rem Georgia,"Times New Roman",serif;margin:0}
+header span{color:var(--mute);font-size:.85rem}
+.app{max-width:1100px;margin:0 auto;padding:18px 16px 40px;display:grid;gap:18px;grid-template-columns:1fr}
+@media(min-width:860px){.app{grid-template-columns:380px 1fr;align-items:start}.stage{position:sticky;top:16px}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.card h2{font:700 .95rem Georgia,serif;margin:0 0 10px}
+label{display:block;font-size:.8rem;font-weight:600;color:var(--mute);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink);font:inherit}
+textarea{resize:vertical;min-height:64px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input[type=color]{width:100%;height:36px;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:2px}
+input[type=file]{width:100%;font:inherit;color:var(--mute)}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:8px 12px}
+button:hover{border-color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700;padding:12px 16px;width:100%}
+.stage canvas{display:block;width:100%;max-width:600px;margin:0 auto;height:auto;border-radius:6px;border:1px solid var(--line);background:#222;cursor:grab;touch-action:pan-y}
+.hint{font-size:.8rem;color:var(--mute);margin:8px 0 0;text-align:center}
+.help{font-size:.82rem;color:var(--mute);margin:-4px 0 10px}
+.chips-label{font-size:.8rem;font-weight:600;color:var(--mute);margin:0 0 6px}
+button{transition:border-color .15s,background .15s}
+.count{font-size:.78rem;color:var(--mute);text-align:right;margin-top:4px}
+.strip{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.strip button{min-width:38px}.strip button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}.tools{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0;justify-content:center}.tools button{font-size:.82rem;padding:6px 10px}button:disabled{opacity:.45;cursor:default}
+.checks label{display:flex;align-items:center;gap:8px;margin:8px 0 0;color:var(--ink);font-weight:500}
+body{background:radial-gradient(900px 420px at 85% -10%,rgba(124,92,255,.22),transparent 70%),radial-gradient(700px 380px at -5% 0%,rgba(255,95,162,.14),transparent 70%),var(--bg);background-attachment:fixed}
+header{background:transparent;border:0;padding:22px 20px 4px;max-width:1100px;margin:0 auto;align-items:center;flex-wrap:wrap}
+.logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--a1),var(--a2));flex:none;display:grid;place-items:center;color:#fff;font:800 1.1rem "Segoe UI",system-ui,sans-serif}
+header h1,.card h2{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;letter-spacing:-.015em}
+header h1{font-size:1.35rem;font-weight:800}
+.card{border-radius:18px;padding:16px 18px}
+input[type=text],textarea,select,button,input[type=color]{border-radius:10px}
+.chips button{border-radius:999px;padding:7px 14px;font-size:.88rem}
+button.primary{background:linear-gradient(135deg,var(--a1),var(--a2));border:0;color:#fff;border-radius:12px;font-size:1rem}
+button.primary:hover{filter:brightness(1.08)}
+.stage canvas{width:auto;max-width:100%;max-height:76vh;border-radius:12px;box-shadow:0 18px 50px rgba(20,10,60,.28)}
+input[type=file]{padding:2px 0}
+input[type=file]::file-selector-button{font:inherit;font-weight:600;margin-right:12px;padding:9px 16px;border:0;border-radius:999px;background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;cursor:pointer}
+input[type=range]{-webkit-appearance:none;appearance:none;height:22px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:var(--line)}
+input[type=range]::-moz-range-track{height:6px;border-radius:999px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;background:var(--accent);border:3px solid var(--panel);box-shadow:0 0 0 1px var(--accent)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--accent);border:3px solid var(--panel);box-shadow:0 0 0 1px var(--accent)}
+.row{align-items:end}
+.card label:first-child{margin-top:0}
+html{-webkit-text-size-adjust:100%}
+input,select,textarea,button{font-size:16px}
+body{-webkit-tap-highlight-color:transparent}
+.stage canvas{touch-action:none}
+@media(pointer:coarse){button,select,input[type=text],input[type=color]{min-height:44px}.tools button{min-height:40px}input[type=range]{height:34px}.strip button{min-width:44px}}
+.tpl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tpl button{text-align:left;padding:10px 12px;line-height:1.25;border-radius:12px}
+.tpl b{display:block;font-size:.92rem}.tpl small{color:var(--mute);font-size:.76rem}
+.tpl .mine{display:flex;gap:6px;grid-column:1/-1}.mine .use{flex:1;font-weight:600}.mine .x{flex:0 0 44px;text-align:center}
+.nav{display:flex;gap:6px;margin-bottom:14px}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;font-size:.72rem;font-weight:600;background:transparent;border:1px solid transparent;color:var(--mute);border-radius:12px;min-width:0}
+.nav button.on{color:var(--accent);background:var(--panel);border-color:var(--line)}
+.nav svg{width:22px;height:22px}
+.panel{display:none}.panel.on{display:block;animation:rise .18s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.panel.on{animation:none}}
+.stripbar{display:flex;gap:6px;align-items:center;justify-content:center;margin-top:8px}
+.stripbar .strip{margin:0;flex-wrap:nowrap;overflow-x:auto}
+.stripbar #add{min-width:44px;font-weight:700}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;max-width:90vw;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:.88rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:40;text-align:center}
+.toast.on{opacity:1}
+@media(max-width:859px){
+ header span{display:none}header{padding-top:12px}
+ .app{padding:0 12px calc(84px + env(safe-area-inset-bottom,0px))}
+ .stage{order:-1;position:sticky;top:env(safe-area-inset-top,0px);z-index:20;margin:0 -12px;padding:8px 12px 0;background:var(--bg)}
+ .pv{margin-bottom:6px;padding:8px}
+ .pv canvas{max-height:30vh}
+ .pv .hint{margin:4px 0 0;font-size:.74rem}
+ .nav{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:1px solid var(--line);justify-content:space-around}
+ .nav button{min-height:52px;font-size:.68rem}
+ .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+}
+#chk label{display:flex;gap:10px;align-items:center;margin:4px 0;color:var(--ink);font-weight:500;font-size:.9rem}
+#chk input{width:20px;height:20px;accent-color:var(--accent);flex:none}
+.ck{font-size:.9rem;padding:5px 0}.ck.ok{color:#1f9d63}.ck.warn{color:#c2700a}
+@media(prefers-color-scheme:dark){.ck.ok{color:#4fd69c}.ck.warn{color:#f5a524}}
+</style>
+</head>
+<body>
+<header><div class="logo" aria-hidden="true">R</div><h1>Roam&amp;Meals Studio</h1><span>Posts, covers and thumbnails for every platform</span></header>
+<div class="app">
+<div class="controls">
+<nav class="nav" id="nav" role="tablist" aria-label="Sections"><button role="tab" data-t="tpl" aria-selected="true" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Templates</span></button><button role="tab" data-t="photo" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/></svg><span>Photo</span></button><button role="tab" data-t="text" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7V4h14v3M12 4v16M9 20h6"/></svg><span>Text</span></button><button role="tab" data-t="page" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1"/></svg><span>Page</span></button><button role="tab" data-t="cap" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Caption</span></button><button role="tab" data-t="save" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16"/></svg><span>Save</span></button></nav>
+<section class="panel on" data-p="tpl" role="tabpanel">
+<div class="card">
+    <h2>Templates</h2>
+    <p class="help">Start with a ready-made look. Tap one to set the size, style and caption starter.</p>
+    <div class="tpl" id="tpl"></div>
+    <div class="checks"><label><input id="fill" type="checkbox" checked> Also fill in sample text and caption</label></div>
+    <label for="tname">Save your current look as a template</label>
+    <div class="row"><input id="tname" type="text" placeholder="Template name"><button id="tsave" style="flex:0 0 auto">Save</button></div>
+    <div class="tpl" id="mytpl" style="margin-top:8px"></div>
+  </div>
+</section>
+<section class="panel" data-p="photo" role="tabpanel">
+<div class="card">
+    <h2>Photo</h2>
+    <p class="help">Choose a photo for the slide you’re editing. Your own photos work best.</p>
+    <input id="file" type="file" accept="image/*" aria-label="Choose your photo">
+    <label for="lay">Layout</label>
+    <select id="lay"><option value="single">Single photo</option><option value="side">Split: side by side</option><option value="stack">Split: top and bottom</option></select>
+    <div id="split" style="display:none"><label for="file2">Second photo</label><input id="file2" type="file" accept="image/*">
+      <div class="row"><div><label for="lab1">Label 1</label><input id="lab1" type="text" placeholder="Movie"></div><div><label for="lab2">Label 2</label><input id="lab2" type="text" placeholder="Mine"></div></div></div>
+    <div class="row"><div><label for="zoom">Zoom</label><input id="zoom" type="range" min="100" max="300" value="100"></div>
+    <div><label for="dim">Darken</label><input id="dim" type="range" min="0" max="60" value="0"></div></div>
+    <div class="hint" style="text-align:left">Drag the preview to reposition your photo. To scroll, swipe outside the preview.</div>
+    <label for="fmt">Platform and size</label>
+    <select id="fmt"><optgroup label="Feed posts"><option value="1080x1080">Square 1:1 (Facebook, Instagram)</option><option value="1080x1350">Portrait 4:5 (Instagram, Facebook)</option></optgroup><optgroup label="Vertical"><option value="1080x1920">Story, Reel, Short or TikTok cover (9:16)</option></optgroup><optgroup label="Widescreen"><option value="1280x720">YouTube thumbnail (16:9)</option><option value="1200x630">Link preview (Facebook, X)</option></optgroup></select>
+    <p class="hint" id="ptip" style="text-align:left;margin:8px 0 0"></p>
+  </div>
+<div class="card"><h2>Slides</h2><p class="help" id="slideinfo"></p>
+    <div class="tools" style="justify-content:flex-start;margin:0"><button id="dup">Duplicate</button><button id="mvl" aria-label="Move slide earlier">Move earlier</button><button id="mvr" aria-label="Move slide later">Move later</button><button id="del">Delete</button></div></div>
+</section>
+<section class="panel" data-p="text" role="tabpanel">
+<div class="card">
+    <h2>Text</h2>
+    <p class="help">Keep it short. One strong line stops the scroll.</p>
+    <label for="txt">Text on this slide</label>
+    <textarea id="txt" placeholder="Type your hook line">$250 makeup budget. One Oscar.</textarea>
+    <div class="count" id="wc"></div>
+    <div class="row"><div><label for="hl">Highlight words</label><input id="hl" type="text" placeholder="e.g. $250, Oscar"></div><div><label for="hc">Highlight color</label><input id="hc" type="color" value="#ffd400"></div></div>
+    <div class="row">
+      <div><label for="font">Font</label><select id="font">
+        <option value="sans">Clean sans</option><option value="impact">Condensed</option><option value="serif">Classic serif</option><option value="round">Friendly</option></select></div>
+      <div><label for="align">Alignment</label><select id="align"><option value="center">Centered</option><option value="left">Left</option></select></div>
+    </div>
+    <div class="row">
+      <div><label for="pos">Position</label><select id="pos"><option value="bottom">Bottom</option><option value="center">Center</option><option value="top">Top</option></select></div>
+      <div><label for="style">Background</label><select id="style"><option value="bar">Solid bar</option><option value="fade">Soft fade</option><option value="none">Shadow only</option></select></div>
+    </div>
+    <div class="row">
+      <div><label for="size">Size</label><input id="size" type="range" min="34" max="120" value="78"></div>
+      <div><label for="op">Background strength</label><input id="op" type="range" min="30" max="100" value="78"></div>
+    </div>
+    <div class="row">
+      <div><label for="tc">Text color</label><input id="tc" type="color" value="#ffffff"></div>
+      <div><label for="bc">Background color</label><input id="bc" type="color" value="#000000"></div>
+    </div>
+    <div class="checks"><label><input id="caps" type="checkbox"> Uppercase</label>
+    <label><input id="num" type="checkbox" checked> Show slide number (like 2/5) on carousels</label></div>
+  </div>
+</section>
+<section class="panel" data-p="page" role="tabpanel">
+<div class="card">
+    <h2>Your page</h2>
+    <p class="help">A small watermark helps people recognize your posts.</p>
+    <label for="wm">Watermark text</label>
+    <input id="wm" type="text" value="@Roam&amp;Meals" placeholder="@YourPage">
+    <label for="wpos">Watermark position</label>
+    <select id="wpos"><option value="tl">Top left</option><option value="tc">Top center</option><option value="tr">Top right</option><option value="ml">Middle left</option><option value="mc">Center</option><option value="mr">Middle right</option><option value="bl">Bottom left</option><option value="bc">Bottom center</option><option value="br">Bottom right</option></select>
+  </div>
+</section>
+<section class="panel" data-p="cap" role="tabpanel">
+<div class="card">
+    <h2>Caption</h2>
+    <p class="help">Build the text that goes under your image. Empty boxes are skipped.</p>
+    <label for="c1">Opening line</label><input id="c1" type="text" placeholder="Shown before “See more” on most platforms">
+    <label for="c2">Details (2 or 3 short lines)</label><textarea id="c2" placeholder="Explain the fact in plain, short sentences"></textarea>
+    <label for="c3">Your take</label><textarea id="c3" placeholder="Your own opinion keeps the post original"></textarea>
+    <label for="c4">Question for your audience</label><input id="c4" type="text" placeholder="What’s the best low-budget movie you’ve seen?">
+    <label for="c6">Source (optional)</label><input id="c6" type="text" placeholder="Where you checked the fact">
+    <label for="c5">Hashtags</label><input id="c5" type="text" placeholder="#MovieFacts #Oscars (2 or 3 is enough)">
+    <label for="out">Your caption</label><textarea id="out" readonly placeholder="Your caption appears here as you type." style="min-height:130px"></textarea>
+    <div class="count" id="cc"></div>
+    <button id="copy" style="margin-top:8px;width:100%">Copy caption</button>
+  </div>
+</section>
+<section class="panel" data-p="save" role="tabpanel">
+<div class="card"><h2>Before you post</h2><p class="help">A quick check that protects your page.</p><div id="chk"></div><p class="hint" id="chkmsg" style="text-align:left;margin:8px 0 0"></p></div>
+<div class="card"><h2>Save</h2><p class="help">Save the slide you’re viewing, or every slide at once.</p>
+    <button class="primary" id="dl">Save this slide</button>
+    <button id="dlall" style="width:100%;margin-top:8px;display:none">Save all slides</button>
+    <p class="hint">Tip: your own photos and your own commentary keep your channel original and safer for monetization on any platform.</p></div>
+</section>
+</div>
+<div class="stage"><div class="card pv">
+  <canvas id="c" width="1080" height="1080" aria-label="Post preview"></canvas>
+  <p class="hint" id="status">Add a photo to begin. Your preview appears here.</p>
+  <div class="stripbar"><div class="strip" id="strip" role="group" aria-label="Slides"></div><button id="add" aria-label="Add slide">+</button></div>
+</div></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $=id=>document.getElementById(id),c=$('c'),x=c.getContext('2d');
+const FONTS={sans:'"Segoe UI",Arial,sans-serif',impact:'Impact,"Arial Narrow Bold","Haettenschweiler",sans-serif',serif:'Georgia,"Times New Roman",serif',round:'"Trebuchet MS","Segoe UI",sans-serif'};
+const TIPS={'1080x1080':'Works on every platform. Keep key text away from the edges.','1080x1350':'Takes the most space in Instagram and Facebook feeds.','1080x1920':'Text stays clear of the top and bottom, where apps place buttons and captions.','1280x720':'Thumbnails are seen small. Use 3 to 5 big words.','1200x630':'Shown when you share a link on Facebook or X.'};
+function cover(im,mips,o,zoom,rx,ry,rw,rh,ph){
+  x.save();x.beginPath();x.rect(rx,ry,rw,rh);x.clip();
+  if(im){
+    const sc=Math.max(rw/im.width,rh/im.height)*zoom/100,w=im.width*sc,h=im.height*sc;
+    o.x=Math.max(-(w-rw)/2,Math.min((w-rw)/2,o.x));o.y=Math.max(-(h-rh)/2,Math.min((h-rh)/2,o.y));
+    let src=mips[0];for(let i=mips.length-1;i>0;i--){if(mips[i].width>=w*0.9){src=mips[i];break}}
+    x.drawImage(src,rx+(rw-w)/2+o.x,ry+(rh-h)/2+o.y,w,h);
+  }else{
+    x.fillStyle='#8a97a3';x.font='600 '+Math.round(Math.min(rw,rh)*.05)+'px '+FONTS.sans;x.textAlign='center';x.textBaseline='middle';
+    x.fillText(ph,rx+rw/2,ry+rh*.38);
+  }
+  x.restore();
+}
+function pill(t,px,py,W){
+  if(!t)return;const fz=Math.round(W*.03);x.font='700 '+fz+'px '+FONTS.sans;
+  const w=x.measureText(t).width+fz*1.2,h=fz*1.7;
+  x.fillStyle='rgba(0,0,0,.65)';x.fillRect(px,py,w,h);x.fillStyle='#fff';x.textAlign='left';x.textBaseline='middle';x.fillText(t,px+fz*.6,py+h/2+1);
+}
+function mkMips(im){
+  const L=[im];let w=im.naturalWidth,h=im.naturalHeight;
+  while(Math.max(w,h)>=1200){
+    w=Math.round(w/2);h=Math.round(h/2);
+    const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+    const g=cv.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(L[L.length-1],0,0,w,h);L.push(cv);
+  }
+  return L;
+}
+const mk=()=>({img:null,mips:null,o1:{x:0,y:0},img2:null,mips2:null,o2:{x:0,y:0},zoom:100,dim:0,txt:''});
+let slides=[mk()],cur=0;slides[0].txt=$('txt').value;
+const ids=['font','align','pos','style','size','op','tc','bc','caps','num','wm','wpos','fmt','hl','hc','lab1','lab2'];
+function sync(){const s=slides[cur];s.txt=$('txt').value;s.zoom=+$('zoom').value;s.dim=+$('dim').value;draw()}
+['txt','zoom','dim'].forEach(i=>$(i).addEventListener('input',sync));
+ids.forEach(i=>$(i).addEventListener('input',()=>draw()));
+$('lay').addEventListener('input',()=>draw());
+['file','file2'].forEach((id,k)=>$(id).addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  const im=new Image();
+  im.onload=()=>{URL.revokeObjectURL(im.src);const s=slides[cur];
+    if(k===0){s.img=im;s.mips=mkMips(im);s.o1={x:0,y:0}}else{s.img2=im;s.mips2=mkMips(im);s.o2={x:0,y:0}}
+    $('status').textContent='Drag a photo in the preview to reframe it.';draw()};
+  im.src=URL.createObjectURL(f);
+}));
+let drag=null;
+c.addEventListener('pointerdown',e=>{
+  const s=slides[cur],r=c.getBoundingClientRect(),k=c.width/r.width,px=(e.clientX-r.left)*k,py=(e.clientY-r.top)*k,L=$('lay').value;
+  const w=L==='side'?(px>c.width/2?2:1):L==='stack'?(py>c.height/2?2:1):1,o=w===2?s.o2:s.o1;
+  drag={x:e.clientX,y:e.clientY,ox:o.x,oy:o.y,o,w};c.setPointerCapture(e.pointerId);c.style.cursor='grabbing';
+});
+c.addEventListener('pointermove',e=>{
+  const s=slides[cur];if(!drag||!(drag.w===2?s.img2:s.img))return;
+  const k=c.width/c.getBoundingClientRect().width;
+  drag.o.x=drag.ox+(e.clientX-drag.x)*k;drag.o.y=drag.oy+(e.clientY-drag.y)*k;draw();
+});
+c.addEventListener('pointerup',()=>{drag=null;c.style.cursor='grab'});
+
+function select(i){
+  cur=i;const s=slides[i];
+  $('txt').value=s.txt;$('zoom').value=s.zoom;$('dim').value=s.dim;$('file').value='';$('file2').value='';
+  $('status').textContent=s.img?'Drag the preview to reframe your photo.':'Add a photo for this slide.';
+  renderStrip();draw();
+}
+function renderStrip(){
+  const st=$('strip');st.textContent='';
+  slides.forEach((s,i)=>{const b=document.createElement('button');b.textContent=i+1;b.setAttribute('aria-label','Slide '+(i+1));if(i===cur)b.className='on';b.onclick=()=>select(i);st.appendChild(b)});
+  $('slideinfo').textContent=slides.length>1?'Carousel: slide '+(cur+1)+' of '+slides.length:'Single post. Use Add slide to make a carousel.';
+  $('dlall').style.display=slides.length>1?'':'none';
+  $('del').disabled=slides.length<2;updChk();$('mvl').disabled=cur<1;$('mvr').disabled=cur>=slides.length-1;
+  $('add').disabled=$('dup').disabled=slides.length>=10;
+}
+$('add').onclick=()=>{slides.splice(cur+1,0,mk());select(cur+1)};
+$('dup').onclick=()=>{slides.splice(cur+1,0,{...slides[cur],o1:{...slides[cur].o1},o2:{...slides[cur].o2}});select(cur+1)};
+$('del').onclick=()=>{if(slides.length<2)return;slides.splice(cur,1);select(Math.min(cur,slides.length-1))};
+$('mvl').onclick=()=>{if(cur<1)return;[slides[cur-1],slides[cur]]=[slides[cur],slides[cur-1]];select(cur-1)};
+$('mvr').onclick=()=>{if(cur>=slides.length-1)return;[slides[cur+1],slides[cur]]=[slides[cur],slides[cur+1]];select(cur+1)};
+
+function hexA(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`}
+function wrapText(t,maxW){
+  const out=[];
+  t.split('\n').forEach(par=>{
+    let line='';
+    par.split(' ').forEach(w=>{
+      const test=line?line+' '+w:w;
+      if(x.measureText(test).width>maxW&&line){out.push(line);line=w}else line=test;
+    });
+    out.push(line);
+  });
+  return out;
+}
+function draw(s=slides[cur]){
+  const [W,H]=$('fmt').value.split('x').map(Number);
+  c.width=W;c.height=H;$('ptip').textContent=TIPS[$('fmt').value]||'';
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+  x.fillStyle='#2b3138';x.fillRect(0,0,W,H);
+  const L=$('lay').value,gap=L==='single'?0:6;$('split').style.display=L==='single'?'none':'';
+  if(L==='single')cover(s.img,s.mips,s.o1,s.zoom,0,0,W,H,'Add a photo to begin');
+  else{
+    x.fillStyle='#fff';x.fillRect(0,0,W,H);
+    if(L==='side'){const hw=(W-gap)/2;cover(s.img,s.mips,s.o1,s.zoom,0,0,hw,H,'Photo 1');cover(s.img2,s.mips2,s.o2,s.zoom,hw+gap,0,hw,H,'Photo 2')}
+    else{const hh=(H-gap)/2;cover(s.img,s.mips,s.o1,s.zoom,0,0,W,hh,'Photo 1');cover(s.img2,s.mips2,s.o2,s.zoom,0,hh+gap,W,hh,'Photo 2')}
+  }
+  const dim=s.dim/100;
+  if(dim>0){x.fillStyle=`rgba(0,0,0,${dim})`;x.fillRect(0,0,W,H)}
+
+  if(L!=='single'){
+    const m=Math.round(W*.02),hw=(W-gap)/2,hh=(H-gap)/2;
+    pill($('lab1').value.trim(),m,m,W);
+    if(L==='side')pill($('lab2').value.trim(),hw+gap+m,m,W);else pill($('lab2').value.trim(),m,hh+gap+m,W);
+  }
+  let text=s.txt.trim();
+  if($('caps').checked)text=text.toUpperCase();
+  const fs=+$('size').value*(W/1080>1?1:1)*(H<800?.8:1);
+  x.font=`800 ${fs}px ${FONTS[$('font').value]}`;
+  const left=$('align').value==='left';
+  const pad=Math.round(W*.055);
+  const lines=wrapText(text,W-pad*2);
+  const lh=fs*1.18,bh=lines.length*lh+pad*1.1;
+  const pos=$('pos').value,style=$('style').value,op=$('op').value/100;
+  const safe=H>1600?240:0,y=pos==='top'?safe:pos==='center'?(H-bh)/2:H-bh-safe;
+  if(style==='bar'){x.fillStyle=hexA($('bc').value,op);x.fillRect(0,y,W,bh)}
+  else if(style==='fade'){
+    const fh=bh+fs*1.1,fy=pos==='top'?y:pos==='center'?y-fs*.55:y+bh-fh;
+    const g=x.createLinearGradient(0,pos==='top'?fy:fy+fh,0,pos==='top'?fy+fh:fy);
+    g.addColorStop(0,hexA($('bc').value,op));g.addColorStop(1,hexA($('bc').value,0));
+    x.fillStyle=g;x.fillRect(0,fy,W,fh);
+  }
+  x.fillStyle=$('tc').value;x.textBaseline='top';x.textAlign=left?'left':'center';
+  if(style!=='bar'){x.shadowColor='rgba(0,0,0,.85)';x.shadowBlur=16;x.shadowOffsetY=3}
+  const strip=w=>w.toLowerCase().replace(/^["“‘']+|[.,!?;:…"”’']+$/g,'');
+  const hs=new Set($('hl').value.split(/[\s,]+/).filter(Boolean).map(strip));
+  lines.forEach((l,i)=>{
+    const ly=y+pad*.55+i*lh,lx=left?pad:W/2;
+    if(!hs.size){x.fillText(l,lx,ly);return}
+    const ws=l.split(' '),sp=x.measureText(' ').width,wd=ws.map(w=>x.measureText(w).width);
+    let cx=left?lx:lx-(wd.reduce((a,b)=>a+b,0)+sp*(ws.length-1))/2;
+    x.textAlign='left';
+    ws.forEach((w,j)=>{x.fillStyle=hs.has(strip(w))?$('hc').value:$('tc').value;x.fillText(w,cx,ly);cx+=wd[j]+sp});
+    x.textAlign=left?'left':'center';x.fillStyle=$('tc').value;
+  });
+  x.shadowBlur=0;x.shadowOffsetY=0;
+
+  if(slides.length>1&&$('num').checked){
+    const t=(slides.indexOf(s)+1)+'/'+slides.length,fz=Math.round(W*.03);
+    x.font=`700 ${fz}px ${FONTS.sans}`;
+    const tw=x.measureText(t).width,ph=fz*1.7,pw=tw+fz*1.6,wp=$('wpos').value,hasWm=$('wm').value.trim(),atTop=pos!=='top',flip=hasWm&&((wp==='tc'&&atTop)||(wp==='bc'&&!atTop)),py=(atTop!==flip)?W*.025:H-ph-W*.025;
+    x.fillStyle='rgba(0,0,0,.6)';x.fillRect(W/2-pw/2,py,pw,ph);
+    x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(t,W/2,py+ph/2+1);
+  }
+  const wm=$('wm').value.trim();
+  if(wm){
+    const m=Math.round(W*.025),my=m+(H>1600?150:0),p=$('wpos').value;
+    x.font=`700 ${Math.round(W*.027)}px ${FONTS.sans}`;
+    x.textAlign={l:'left',c:'center',r:'right'}[p[1]];x.textBaseline={t:'top',m:'middle',b:'bottom'}[p[0]];
+    x.fillStyle='rgba(255,255,255,.92)';x.shadowColor='rgba(0,0,0,.8)';x.shadowBlur=8;
+    x.fillText(wm,{l:m,c:W/2,r:W-m}[p[1]],{t:my,m:H/2,b:H-my}[p[0]]);x.shadowBlur=0;
+  }
+  const words=s.txt.trim().split(/\s+/).filter(Boolean).length;
+  $('wc').textContent=words+' words'+(words>14?'. Aim for 14 or fewer.':'');
+}
+
+const caps=['c1','c2','c3','c4','c5','c6'];
+function build(){
+  const parts=[$('c1').value.trim(),$('c2').value.trim(),$('c3').value.trim()?'My take: '+$('c3').value.trim():'',$('c4').value.trim(),$('c6').value.trim()?'Source: '+$('c6').value.trim():'',$('c5').value.trim()].filter(Boolean);
+  $('out').value=parts.join('\n\n');
+  $('cc').textContent=$('out').value.length+' characters';
+}
+caps.forEach(i=>$(i).addEventListener('input',build));
+$('copy').onclick=async()=>{
+  const b=$('copy');
+  try{await navigator.clipboard.writeText($('out').value);b.textContent='Copied to clipboard'}
+  catch(e){$('out').select();b.textContent='Selected. Copy it manually'}
+  setTimeout(()=>b.textContent='Copy caption',2000);
+};
+const T=new Uint32Array(256);for(let n=0;n<256;n++){let k=n;for(let j=0;j<8;j++)k=k&1?0xEDB88320^(k>>>1):k>>>1;T[n]=k}
+function crc32(u){let k=-1;for(let i=0;i<u.length;i++)k=T[(k^u[i])&255]^(k>>>8);return(k^-1)>>>0}
+function zipStore(files){
+  const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+  for(const f of files){
+    const nm=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length;
+    const h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(12,0x21,true);
+    h.setUint32(14,crc,true);h.setUint32(18,sz,true);h.setUint32(22,sz,true);h.setUint16(26,nm.length,true);
+    parts.push(h.buffer,nm,f.data);
+    const d=new DataView(new ArrayBuffer(46));
+    d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint16(8,0x0800,true);d.setUint16(14,0x21,true);
+    d.setUint32(16,crc,true);d.setUint32(20,sz,true);d.setUint32(24,sz,true);d.setUint16(28,nm.length,true);d.setUint32(42,off,true);
+    cd.push(d.buffer,nm);off+=30+nm.length+sz;
+  }
+  let n=0;cd.forEach(x=>n+=x.byteLength);
+  const e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,n,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cd,e.buffer],{type:'application/zip'});
+}
+const png=()=>new Promise(r=>c.toBlob(r,'image/png'));
+const flash=(b,t,o)=>{b.textContent=t;setTimeout(()=>b.textContent=o,2400)};
+async function saveOne(blob,name){
+  let dl=null;try{if(typeof claude!=='undefined')dl=await claude.use('downloads')}catch(e){}
+  if(dl){await dl.save({filename:name,data:blob});return}
+  const f=new File([blob],name,{type:blob.type});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){
+    try{await navigator.share({files:[f]});return}catch(e){if(e&&e.name==='AbortError')throw e}
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+const cancelled=e=>e&&(e.name==='AbortError'||e.code==='declined');
+$('dl').onclick=async()=>{
+  const b=$('dl'),o='Save this slide';
+  try{await saveOne(await png(),'slide-'+(cur+1)+'.png');flash(b,'Saved',o)}
+  catch(e){flash(b,cancelled(e)?'Save cancelled':'Couldn’t save. Please try again',o)}
+};
+$('dlall').onclick=async()=>{
+  const b=$('dlall'),o='Save all slides';
+  try{
+    b.textContent='Preparing…';
+    const fs=[];
+    for(let i=0;i<slides.length;i++){draw(slides[i]);fs.push({name:'slide-'+(i+1)+'.png',blob:await png()})}
+    draw();
+    const list=fs.map(f=>new File([f.blob],f.name,{type:'image/png'}));
+    if(typeof claude==='undefined'&&navigator.canShare&&navigator.canShare({files:list})){
+      try{await navigator.share({files:list});flash(b,'Shared',o);return}catch(e){if(cancelled(e)){flash(b,'Save cancelled',o);return}}
+    }
+    const zip=zipStore(await Promise.all(fs.map(async f=>({name:f.name,data:new Uint8Array(await f.blob.arrayBuffer())}))));
+    await saveOne(zip,'carousel-'+Date.now()+'.zip');flash(b,'Saved',o);
+  }catch(e){draw();flash(b,cancelled(e)?'Save cancelled':'Couldn’t save. Please try again',o)}
+};
+const LOOK=['fmt','font','align','pos','style','size','op','tc','bc','caps','num','hc','lay'];
+const L1={font:'sans',style:'bar',pos:'bottom',size:78,op:78,tc:'#ffffff',bc:'#000000',caps:false,align:'center',num:true,hc:'#ffd400',hl:'',lay:'single',lab1:'',lab2:''};
+const TEMPLATES=[
+ {name:'Movie fact',note:'Portrait, dark bar',set:{...L1,fmt:'1080x1350'},txt:'Most people never noticed this detail in this scene...',cap:{c4:'Which movie scene is your favorite?',c5:'#MovieFacts #Movies'}},
+ {name:'Movie scene quote',note:'Serif line in the middle',set:{...L1,fmt:'1080x1080',font:'serif',style:'fade',pos:'center',size:76,op:70},txt:'“Type the line from the scene here.”',cap:{c4:'What’s your favorite movie line?',c5:'#MovieQuotes #MovieScenes'}},
+ {name:'Food recreation',note:'Warm fade, left aligned',set:{...L1,fmt:'1080x1080',font:'round',style:'fade',size:84,op:85,bc:'#1a0f00',align:'left'},txt:'We cooked this movie meal at home',cap:{c4:'Would you try this? Tell us below.',c5:'#FoodFromMovies #HomeCooking'}},
+ {name:'Did you know?',note:'Bold yellow, all caps',set:{...L1,fmt:'1080x1080',font:'impact',size:100,op:100,tc:'#111111',bc:'#ffd400',caps:true},txt:'Did you know?',cap:{c4:'Did you know this? Tell us below.',c5:'#DidYouKnow #MovieFacts'}},
+ {name:'Top 5 carousel',note:'5 slides to swipe',set:{...L1,fmt:'1080x1350'},slides:['5 facts you missed','Fact 1','Fact 2','Fact 3','Which one surprised you most?'],cap:{c4:'Which fact surprised you most?',c5:'#MovieFacts #Top5'}},
+ {name:'YouTube thumbnail',note:'Widescreen, big yellow text',set:{...L1,fmt:'1280x720',font:'impact',style:'none',pos:'center',size:118,op:70,tc:'#ffe14d',caps:true,num:false},txt:'You won’t believe this',cap:{c5:'#YouTube'}},
+ {name:'Reel or Story cover',note:'Vertical, text in the middle',set:{...L1,fmt:'1080x1920',style:'fade',pos:'center',size:92,op:80,num:false},txt:'Watch till the end',cap:{c4:'What should we make next?'}},
+ {name:'Movie vs my version',note:'Split screen: scene and yours',set:{...L1,fmt:'1080x1080',lay:'side',lab1:'Movie',lab2:'Our version',size:70},txt:'Movie vs. our version',cap:{c4:'Which one would you eat?',c5:'#MovieFood #FoodFromMovies'}}
+];
+function getTpls(){try{return JSON.parse(localStorage.getItem('rm-tpls')||'[]')}catch(e){return[]}}
+function putTpls(l){try{localStorage.setItem('rm-tpls',JSON.stringify(l))}catch(e){}}
+function applyTpl(t){
+  for(const k in t.set){const e=$(k);if(!e)continue;if(e.type==='checkbox')e.checked=t.set[k];else e.value=t.set[k]}
+  if($('fill').checked){
+    if(t.slides){t.slides.forEach((tx,i)=>{while(slides.length<=i&&slides.length<10)slides.push(mk());slides[i].txt=tx})}
+    else if(t.txt!==undefined)slides[cur].txt=t.txt;
+    (t.mine?['c4','c5']:['c1','c2','c3','c4','c5','c6']).forEach(k=>{$(k).value=(t.cap&&t.cap[k])||''});
+  }
+  select(cur);build();persist();tab('photo');
+  toast('Applied: '+t.name+'.'+(t.mine?'':' Now add your photo and edit the text.'));
+}
+function renderTpls(){
+  const g=$('tpl');g.textContent='';
+  TEMPLATES.forEach(t=>{const b=document.createElement('button'),n=document.createElement('b'),m=document.createElement('small');n.textContent=t.name;m.textContent=t.note;b.append(n,m);b.onclick=()=>applyTpl(t);g.appendChild(b)});
+  const my=$('mytpl');my.textContent='';
+  getTpls().forEach((t,i)=>{
+    const d=document.createElement('div'),u=document.createElement('button'),r=document.createElement('button');
+    d.className='mine';u.className='use';u.textContent=t.name;u.onclick=()=>applyTpl(t);
+    r.className='x';r.textContent='×';r.setAttribute('aria-label','Delete template '+t.name);
+    r.onclick=()=>{const l=getTpls();l.splice(i,1);putTpls(l);renderTpls()};
+    d.append(u,r);my.appendChild(d);
+  });
+}
+$('tsave').onclick=()=>{
+  const l=getTpls();
+  if(l.length>=12){toast('You can keep up to 12 templates. Delete one first.');return}
+  const set={};LOOK.forEach(k=>{const e=$(k);set[k]=e.type==='checkbox'?e.checked:e.value});
+  l.push({name:$('tname').value.trim()||'My template',set,cap:{c4:$('c4').value,c5:$('c5').value},mine:true});
+  putTpls(l);$('tname').value='';renderTpls();toast('Saved. It appears under the built-in templates.');
+};
+function tab(n){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.dataset.p===n));
+  document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.t===n;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+let tt;function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
+const MAN=['I checked the fact with a reliable source','I added my own take or my own photo','I named the movie or dish'];
+const BAIT=/(like (and|or|if)|share (to|if|this)|tag a friend|comment (yes|amen)|type yes)/i;
+function initChk(){
+  const b=$('chk');
+  MAN.forEach((m,i)=>{const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.id='m'+i;c.addEventListener('change',updChk);l.append(c,m);b.appendChild(l)});
+  for(let i=0;i<3;i++){const d=document.createElement('div');d.id='a'+i;b.appendChild(d)}
+}
+function updChk(){
+  if(!$('a0'))return;
+  const n=slides[cur].txt.trim().split(/\s+/).filter(Boolean).length,tags=($('c5').value.match(/#\S+/g)||[]).length;
+  const all=['c1','c2','c3','c4'].map(k=>$(k).value).join(' ')+' '+slides.map(q=>q.txt).join(' ');
+  const A=[[n>0&&n<=14,'Text on the image is short ('+n+' words)'],[tags<=3,'3 hashtags or fewer ('+tags+')'],[!BAIT.test(all),'No “like or share” engagement bait']];
+  A.forEach((a,i)=>{const d=$('a'+i);d.textContent=(a[0]?'✓ ':'⚠ ')+a[1];d.className='ck '+(a[0]?'ok':'warn')});
+  $('chkmsg').textContent=A.every(a=>a[0])&&MAN.every((m,i)=>$('m'+i).checked)?'Looks good. You’re ready to post.':'Tick each item and fix any warnings before posting.';
+}
+document.addEventListener('input',updChk);
+const KEYS=['txt',...ids,'c1','c2','c3','c4','c5','c6'];
+function persist(){try{const o={};KEYS.forEach(k=>{const e=$(k);o[k]=e.type==='checkbox'?e.checked:e.value});localStorage.setItem('rm-studio',JSON.stringify(o))}catch(e){}}
+function restore(){try{const o=JSON.parse(localStorage.getItem('rm-studio')||'null');if(!o)return;KEYS.forEach(k=>{if(!(k in o))return;const e=$(k);if(e.type==='checkbox')e.checked=o[k];else e.value=o[k]})}catch(e){}}
+document.addEventListener('input',persist);
+restore();if($('wm').value==='@roam&Meals')$('wm').value='@Roam&Meals';slides[0].txt=$('txt').value;
+initChk();renderStrip();draw();build();renderTpls();
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
