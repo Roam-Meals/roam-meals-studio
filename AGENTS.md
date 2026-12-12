@@ -1,0 +1,124 @@
+# AGENTS.md: project brain for Roam&Meals Studio
+
+Read this first. It tells any AI agent or developer what this project is, how it is built, what has been decided, and what to do next. Update it whenever something important changes.
+
+## 1. What this is
+
+A free, single-file web tool that makes photo-with-text images and carousels for social platforms (Facebook, Instagram, YouTube thumbnails, Shorts, Reels, Stories). It runs fully in the browser, works on phones and computers, and can run offline as an installed web app.
+
+Name: **Roam&Meals Studio** (the owner's page is Roam&Meals, handle @roam&Meals).
+Names that were considered and dropped: RoamKit (already used by a travel tool at getroamkit.com) and FrameFeast. Do not rename without asking the owner.
+
+## 2. Who it is for
+
+- The owner is a content creator who posts movie scenes, movie facts and food recreations, and is working on Facebook monetization.
+- The owner is not a developer. Explain steps in plain, short language and avoid jargon.
+- The owner tests on iPhone (iOS) and also wants Android and offline use.
+- The owner wants the tool to stay simple. Ask before large redesigns.
+
+## 3. Files
+
+| File | Purpose |
+|---|---|
+| `index.html` | The entire app: HTML, CSS and JavaScript in one file |
+| `manifest.json` | Web app manifest so it can be added to a Home Screen |
+| `sw.js` | Service worker, caches the files for offline use |
+| `README.md` | User-facing documentation |
+| `AGENTS.md` | This file |
+
+There is no build step, no package manager and no dependencies. Keep it that way. Open `index.html` in a browser to run it.
+
+## 4. Hard rules
+
+1. **Single file, no external resources.** No CDN scripts, no web fonts, no remote images, no network calls. Offline use depends on this. Fonts are system stacks only.
+2. **Never store photos.** Only settings and text go to `localStorage` (key `rm-studio`). All storage calls are wrapped in try/catch.
+3. **Keep input font size at 16px or more.** Smaller sizes make iOS Safari zoom the page on focus.
+4. **Touch targets stay at least 44px** on coarse pointers.
+5. **The canvas uses `touch-action: none`** so dragging moves the photo. Scrolling happens outside the preview.
+6. **No `alert`, `confirm` or `prompt`.** Build messages into the page.
+7. **User-facing text uses typographic apostrophes and quotes** (’ “ ”) and plain, friendly language in sentence case. Keep straight quotes in code.
+8. **Both light and dark themes** must work. Colors come from CSS variables on `:root`.
+9. **Do not claim features work on a device that has not been tested.**
+
+## 5. Architecture
+
+### Layout
+- `.app` is a two-column grid on desktop and one column on phones.
+- `.controls`: three cards: 1 Photo, 2 Text on the image, 3 Your page (watermark).
+- `.stage` holds three cards: `.pv` (the canvas preview), `.sl` (slides strip, slide tools, tips and save buttons) and the Caption card.
+- On phones, `.stage` uses `display: contents` and `.pv` is sticky at the top so the preview stays visible while editing. On desktop, `.stage` is sticky and scrolls on its own.
+
+### Design tokens
+Purple-to-pink gradient (`--a1: #7c5cff`, `--a2: #ff5fa2`), plus `--bg --panel --ink --mute --line --accent --accent-ink --field` with light and dark values. Primary button uses the gradient. Cards have 18px radius.
+
+### JavaScript (all in `index.html`)
+- `$` is a shortcut for `getElementById`. `c` and `x` are the canvas and its 2D context.
+- **State:** `slides` is an array of `{ img, ox, oy, zoom, dim, txt }` and `cur` is the selected index. Style controls (font, size, colors, position, watermark, platform) are shared across slides. Photo, zoom, darkening and text are per slide.
+- **`draw(s = slides[cur])`** renders one slide to the canvas: photo with clamped pan and zoom, darkening, text with wrapping, background (bar, fade or shadow only), slide-number badge, watermark. It is also used for export by passing each slide in turn, then calling `draw()` to restore the current one.
+- **Presets** (`PRESETS`): movie, food, quote, bold, thumb. A preset sets control values by element id, and `thumb` also sets the platform size.
+- **Platform sizes** (select `#fmt`, value is `WxH`): 1080x1080, 1080x1350, 1080x1920, 1280x720, 1200x630. `TIPS` holds the tip shown for each.
+- **Vertical safe zone:** when height is over 1600, text sits 240px from the top or bottom and the watermark gets an extra 150px margin.
+- **Watermark positions:** `tl tc tr ml mc mr bl bc br`. The slide badge moves to avoid a top or bottom center watermark.
+- **Slides:** `select`, `renderStrip`, and buttons add, duplicate, delete, move earlier and move later. Maximum 10 slides, which matches Facebook's multi-photo limit.
+- **Caption builder:** `build()` joins the five caption fields into `#out`. The prefix "My take: " is added to the take field.
+- **Saving:** `saveOne(blob, name)` tries, in order: the Claude artifact `downloads` capability (only inside claude.ai), the Web Share API with files, then a normal download link. `Save all slides` shares all images at once on phones, otherwise builds a ZIP with the built-in `zipStore` writer (`crc32` plus store-only ZIP). No library is used.
+- **Persistence:** `persist()` and `restore()` use `KEYS` (controls, slide-1 text, caption fields).
+- **Offline:** the repo `index.html` links `manifest.json` and registers `sw.js` (only on http or https). `sw.js` caches `./`, `index.html` and `manifest.json` with cache name `rms-v1`.
+
+## 6. Releasing a change
+
+1. Edit `index.html`.
+2. Bump the cache name in `sw.js` (for example `rms-v2`) so installed copies update.
+3. Commit and push. GitHub Pages republishes in 1 to 3 minutes.
+4. On a device, open the link online and refresh once to pick up the new version.
+
+## 7. Testing checklist
+
+Run these after any change, on a desktop browser and a real phone if possible.
+
+- [ ] Add a photo, drag it, change zoom and darkening.
+- [ ] Try each quick style and each platform size. Check the text stays inside the image.
+- [ ] Switch light and dark mode.
+- [ ] Make a 3-slide carousel, reorder it, delete one, check slide numbers.
+- [ ] Try each of the 9 watermark positions.
+- [ ] Save one slide and save all slides. On phones, confirm the share sheet appears.
+- [ ] Copy the caption and paste it somewhere.
+- [ ] Reload the page and confirm settings and caption fields are restored.
+- [ ] Turn on Airplane Mode after one online load and confirm the app still opens.
+- [ ] On iPhone, tap a text box and confirm the page does not zoom.
+
+## 8. Status and honesty notes
+
+- Built and iterated in a chat with Claude. The code has been syntax checked and the ZIP writer was tested, but it has **not been verified on real iPhone or Android devices**. Treat share sheet behavior, offline mode and Home Screen install as unverified until tested.
+- Installable-app icons are not included (no 192 and 512 PNG icons, no apple-touch-icon), so the Home Screen icon is generic.
+- The "RoamKit" name check showed the name is taken. No trademark search has been done for "Roam&Meals". Do not claim any name is free or safe without the owner checking.
+- The tool is a design aid, not legal advice. Facts used in posts should be checked against reliable sources before publishing.
+
+## 9. Content and monetization guidance (for caption and copy features)
+
+- Own photos and original commentary keep posts original. Film stills belong to studios and heavy reuse can put Facebook monetization at risk.
+- Short hook text on the image (about 14 words or fewer), details in the caption.
+- No engagement bait such as "Like if you agree" or "Share to win".
+- Two or three hashtags are enough.
+
+## 10. Ideas for later (not committed)
+
+- App icons (192 and 512 PNG, apple-touch-icon) and a better install experience.
+- Saved presets for content series, such as "Low budget, big win" or "Movie meals".
+- Logo upload for the watermark, with size and opacity controls.
+- JPEG export option for smaller files.
+- Undo and redo.
+- More platforms (Pinterest, LinkedIn) and guide overlays for safe zones.
+- Highlight color for key words in the hook text.
+- Import a list of hooks to create many posts quickly.
+
+## 11. Working style for agents
+
+- Keep answers short and in plain language. Give one clear next step.
+- Show what changed and why, and say what was not tested.
+- Prefer small targeted edits over rewrites. Do not add dependencies.
+- If a request is unclear, ask one short question and propose a default.
+
+## 12. Starter prompt for a new agent session
+
+> You are continuing work on Roam&Meals Studio. Read AGENTS.md and README.md first. The app is the single file index.html with no dependencies. Follow the hard rules in section 4, then help me with: (describe the task).
