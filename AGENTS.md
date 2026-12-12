@@ -6,7 +6,7 @@ Read this first. It tells any AI agent or developer what this project is, how it
 
 A free, single-file web tool that makes photo-with-text images and carousels for social platforms (Facebook, Instagram, YouTube thumbnails, Shorts, Reels, Stories). It runs fully in the browser, works on phones and computers, and can run offline as an installed web app.
 
-Name: **Roam&Meals Studio** (the owner's page is Roam&Meals, handle @roam&Meals).
+Name: **Roam&Meals Studio** (the owner's page is Roam&Meals, handle @Roam&Meals).
 Names that were considered and dropped: RoamKit (already used by a travel tool at getroamkit.com) and FrameFeast. Do not rename without asking the owner.
 
 ## 2. Who it is for
@@ -23,6 +23,7 @@ Names that were considered and dropped: RoamKit (already used by a travel tool a
 | `index.html` | The entire app: HTML, CSS and JavaScript in one file |
 | `manifest.json` | Web app manifest so it can be added to a Home Screen |
 | `sw.js` | Service worker, caches the files for offline use |
+| `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` | App icons (gradient square with an R) |
 | `README.md` | User-facing documentation |
 | `AGENTS.md` | This file |
 
@@ -43,10 +44,15 @@ There is no build step, no package manager and no dependencies. Keep it that way
 ## 5. Architecture
 
 ### Layout
-- `.app` is a two-column grid on desktop and one column on phones.
-- `.controls`: three cards: 1 Photo, 2 Text on the image, 3 Your page (watermark).
-- `.stage` holds three cards: `.pv` (the canvas preview), `.sl` (slides strip, slide tools, tips and save buttons) and the Caption card.
-- On phones, `.stage` uses `display: contents` and `.pv` is sticky at the top so the preview stays visible while editing. On desktop, `.stage` is sticky and scrolls on its own.
+- App-style layout. `.controls` holds a tab bar (`#nav`) and six panels (`.panel`, one visible at a time): Templates, Photo (plus slide tools), Text, Page (watermark), Caption, Save. `tab(name)` switches panels.
+- `.stage` holds the live preview card `.pv` (canvas, status line, slide strip with the + button). It is always visible: sticky on the right on desktop, sticky at the top on phones.
+- On phones the tab bar is fixed to the bottom of the screen (thumb reach). On desktop it sits above the panels.
+- Applying a template switches to the Photo tab. `toast(message)` shows short status messages.
+
+### Newer features
+- **Highlight words:** `#hl` (comma or space separated) and `#hc` (color). In `draw`, each line is drawn word by word when highlights exist, matching case-insensitively with punctuation stripped.
+- **Split screen:** `#lay` is single, side or stack. A slide stores a second photo (`img2`, `mips2`, `o2`) beside the first (`img`, `mips`, `o1`). `cover()` draws a photo into a clipped rectangle. Dragging moves the photo under the finger. Labels `#lab1` and `#lab2` are drawn as small pills.
+- **Before you post:** checklist in the Save tab. Three automatic checks (short text, 3 hashtags or fewer, no engagement-bait phrases via `BAIT`) and three manual tick boxes (`MAN`). `updChk()` refreshes it. The caption builder also has a Source field (`#c6`) added as "Source: ..." before the hashtags.
 
 ### Design tokens
 Purple-to-pink gradient (`--a1: #7c5cff`, `--a2: #ff5fa2`), plus `--bg --panel --ink --mute --line --accent --accent-ink --field` with light and dark values. Primary button uses the gradient. Cards have 18px radius.
@@ -55,7 +61,8 @@ Purple-to-pink gradient (`--a1: #7c5cff`, `--a2: #ff5fa2`), plus `--bg --panel -
 - `$` is a shortcut for `getElementById`. `c` and `x` are the canvas and its 2D context.
 - **State:** `slides` is an array of `{ img, ox, oy, zoom, dim, txt }` and `cur` is the selected index. Style controls (font, size, colors, position, watermark, platform) are shared across slides. Photo, zoom, darkening and text are per slide.
 - **`draw(s = slides[cur])`** renders one slide to the canvas: photo with clamped pan and zoom, darkening, text with wrapping, background (bar, fade or shadow only), slide-number badge, watermark. It is also used for export by passing each slide in turn, then calling `draw()` to restore the current one.
-- **Presets** (`PRESETS`): movie, food, quote, bold, thumb. A preset sets control values by element id, and `thumb` also sets the platform size.
+- **Templates** (`TEMPLATES`): look settings by element id (`set`), optional sample text (`txt` or `slides`) and caption starter (`cap`). `applyTpl` applies one. The "Also fill in sample text and caption" checkbox controls whether text is replaced. Users can save their own look as a template (`localStorage` key `rm-tpls`, max 12). Template slide text only touches the first N slides and never removes photos.
+- **Photo sharpness:** `mkMips` builds a half-size chain for each photo and `draw` picks the smallest level that is still large enough, with high-quality smoothing. This stops big photos from looking blurry or jagged when scaled down.
 - **Platform sizes** (select `#fmt`, value is `WxH`): 1080x1080, 1080x1350, 1080x1920, 1280x720, 1200x630. `TIPS` holds the tip shown for each.
 - **Vertical safe zone:** when height is over 1600, text sits 240px from the top or bottom and the watermark gets an extra 150px margin.
 - **Watermark positions:** `tl tc tr ml mc mr bl bc br`. The slide badge moves to avoid a top or bottom center watermark.
@@ -63,12 +70,12 @@ Purple-to-pink gradient (`--a1: #7c5cff`, `--a2: #ff5fa2`), plus `--bg --panel -
 - **Caption builder:** `build()` joins the five caption fields into `#out`. The prefix "My take: " is added to the take field.
 - **Saving:** `saveOne(blob, name)` tries, in order: the Claude artifact `downloads` capability (only inside claude.ai), the Web Share API with files, then a normal download link. `Save all slides` shares all images at once on phones, otherwise builds a ZIP with the built-in `zipStore` writer (`crc32` plus store-only ZIP). No library is used.
 - **Persistence:** `persist()` and `restore()` use `KEYS` (controls, slide-1 text, caption fields).
-- **Offline:** the repo `index.html` links `manifest.json` and registers `sw.js` (only on http or https). `sw.js` caches `./`, `index.html` and `manifest.json` with cache name `rms-v1`.
+- **Offline:** the repo `index.html` links `manifest.json` and registers `sw.js` (only on http or https). `sw.js` caches `./`, `index.html` and `manifest.json` with cache name `rms-v4`.
 
 ## 6. Releasing a change
 
 1. Edit `index.html`.
-2. Bump the cache name in `sw.js` (for example `rms-v2`) so installed copies update.
+2. Bump the cache name in `sw.js` (for example `rms-v4`) so installed copies update.
 3. Commit and push. GitHub Pages republishes in 1 to 3 minutes.
 4. On a device, open the link online and refresh once to pick up the new version.
 
@@ -90,7 +97,7 @@ Run these after any change, on a desktop browser and a real phone if possible.
 ## 8. Status and honesty notes
 
 - Built and iterated in a chat with Claude. The code has been syntax checked and the ZIP writer was tested, but it has **not been verified on real iPhone or Android devices**. Treat share sheet behavior, offline mode and Home Screen install as unverified until tested.
-- Installable-app icons are not included (no 192 and 512 PNG icons, no apple-touch-icon), so the Home Screen icon is generic.
+- App icons are included but have not been checked on real devices. Add any new icon file to the cache list in `sw.js`.
 - The "RoamKit" name check showed the name is taken. No trademark search has been done for "Roam&Meals". Do not claim any name is free or safe without the owner checking.
 - The tool is a design aid, not legal advice. Facts used in posts should be checked against reliable sources before publishing.
 
@@ -103,13 +110,10 @@ Run these after any change, on a desktop browser and a real phone if possible.
 
 ## 10. Ideas for later (not committed)
 
-- App icons (192 and 512 PNG, apple-touch-icon) and a better install experience.
-- Saved presets for content series, such as "Low budget, big win" or "Movie meals".
 - Logo upload for the watermark, with size and opacity controls.
 - JPEG export option for smaller files.
 - Undo and redo.
 - More platforms (Pinterest, LinkedIn) and guide overlays for safe zones.
-- Highlight color for key words in the hook text.
 - Import a list of hooks to create many posts quickly.
 
 ## 11. Working style for agents

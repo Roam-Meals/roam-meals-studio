@@ -6,9 +6,13 @@ Made for the Roam&Meals page: movie facts, movie scenes and food recreations.
 
 ## Features
 
+- **App-style layout.** A live preview stays on screen while you switch between Templates, Photo, Text, Page, Caption and Save tabs. On phones the tabs sit at the bottom within thumb reach.
 - **Photo and text posts.** Add a photo, frame it by dragging, zoom, and darken it so the text is easy to read.
-- **Quick styles.** One tap for Movie fact, Food recreation, Quote, Bold shout or YouTube thumbnail.
+- **Templates.** Ready-made looks for Movie fact, Movie vs my version, Movie scene quote, Food recreation, Did you know?, Top 5 carousel, YouTube thumbnail and Reel or Story cover. Each sets the size, style and a caption starter. You can also save your own current look as a template.
 - **Text controls.** Four fonts, alignment, uppercase, text color, background color and strength, and three background styles (solid bar, soft fade, shadow only).
+- **Highlight words.** Color one or more words in your hook, such as the number or the movie name.
+- **Split screen.** Side by side or top and bottom with optional labels, ideal for a movie scene versus your own recreation.
+- **Before you post checklist.** Checks text length, hashtag count and engagement bait, plus a reminder to verify the fact, add your own take and name the movie. The caption builder has an optional Source line.
 - **Carousels.** Up to 10 slides, with optional slide numbers (for example 2/5). Duplicate, reorder and delete slides.
 - **Platform sizes.**
   - Square 1:1 (Facebook, Instagram)
@@ -16,18 +20,18 @@ Made for the Roam&Meals page: movie facts, movie scenes and food recreations.
   - Story, Reel, Short or TikTok cover (9:16), with text kept clear of the top and bottom where apps place buttons
   - YouTube thumbnail (16:9)
   - Link preview (Facebook, X)
-- **Watermark.** Your page name in any of 9 positions.
+- **Watermark.** Your page name (default @Roam&Meals) in any of 9 positions.
 - **Caption builder.** Opening line, details, your take, a question and hashtags, joined into one caption with a copy button and character count.
 - **Saved settings.** Your style, watermark and caption fields are remembered on your device. Photos are not saved.
 
 ## How to use
 
-1. Choose a platform and size.
-2. Add a photo, then drag the preview to position it.
-3. Pick a quick style and type your text. Short text works best, about 14 words or fewer.
-4. Add slides if you want a carousel.
-5. Fill in the caption fields and tap **Copy caption**.
-6. Tap **Save this slide** or **Save all slides**.
+1. Open **Templates** and pick one for your post type.
+2. Open **Photo**, add your photo, drag the preview to position it, and choose the platform size.
+3. Open **Text** and edit the hook. Short text works best, about 14 words or fewer.
+4. Tap **+** under the preview to add slides for a carousel.
+5. Open **Caption**, fill in the boxes and tap **Copy caption**.
+6. Open **Save** and tap **Save this slide** or **Save all slides**.
 
 ### Saving images
 
@@ -46,11 +50,12 @@ Everything happens on your device. Photos and text are never uploaded anywhere, 
 | `index.html` | The whole tool, in a single file |
 | `manifest.json` | Lets the page be added to a Home Screen as an app |
 | `sw.js` | Service worker that stores the tool for offline use |
+| `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` | App icons for the Home Screen |
 
 ## Put it online with GitHub Pages
 
 1. Create a **public** repository on GitHub.
-2. Upload `index.html`, `manifest.json`, `sw.js` and this README at the top level of the repository.
+2. Upload every file in this folder (`index.html`, `manifest.json`, `sw.js`, the three icon PNGs and this README) at the top level of the repository.
 3. Go to **Settings, then Pages**. Set Source to **Deploy from a branch**, choose the **main** branch and the **/ (root)** folder, then save.
 4. After 1 to 3 minutes your link appears, in the form `https://YOURUSERNAME.github.io/YOUR-REPO/`.
 
@@ -79,7 +84,7 @@ On a computer or Android phone you can save `index.html` and open it directly in
 
 ## Known limitations
 
-- The Home Screen icon is generic because no app icon is included yet.
+- The app icons are simple placeholders and have not been checked on real devices.
 - Saving images depends on your browser. If the share sheet does not appear, the tool falls back to a normal download.
 - Settings stored in the browser can be cleared by the device if the app is not used for a long time, especially in a regular Safari tab.
 - Not every device and browser version has been tested.
@@ -93,4 +98,4 @@ On a computer or Android phone you can save `index.html` and open it directly in
 
 ## Updating
 
-To change the tool, replace `index.html` in the repository. If the old version still shows on a device, open the page online and refresh it. You can also change `rms-v1` to a new name in `sw.js` so devices fetch the new version.
+To change the tool, replace `index.html` in the repository. If the old version still shows on a device, open the page online and refresh it. You can also change `rms-v4` to a new name in `sw.js` so devices fetch the new version.
