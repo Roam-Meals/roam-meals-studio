@@ -31,7 +31,7 @@ There is no build step, no package manager and no dependencies. Keep it that way
 
 ## 4. Hard rules
 
-1. **Single file, no external resources.** No CDN scripts, no web fonts, no remote images, no network calls. Offline use depends on this. Fonts are system stacks only.
+1. **Single file, no external resources.** No CDN scripts, no web fonts, no remote images, no network calls. Offline use depends on this. Fonts are either system stacks or the embedded fonts below. Never link to Google Fonts or any CDN.
 2. **Never store photos.** Only settings and text go to `localStorage` (key `rm-studio`). All storage calls are wrapped in try/catch.
 3. **Keep input font size at 16px or more.** Smaller sizes make iOS Safari zoom the page on focus.
 4. **Touch targets stay at least 44px** on coarse pointers.
@@ -44,12 +44,14 @@ There is no build step, no package manager and no dependencies. Keep it that way
 ## 5. Architecture
 
 ### Layout
-- App-style layout. `.controls` holds a tab bar (`#nav`) and six panels (`.panel`, one visible at a time): Templates, Photo (plus slide tools), Text, Page (watermark), Caption, Save. `tab(name)` switches panels.
+- App-style layout. `.controls` holds a tab bar (`#nav`) and six panels (`.panel`, one visible at a time): Templates, Photo (plus slide tools), Text, Page (watermark), Caption, Save, Plan. `tab(name)` switches panels.
 - `.stage` holds the live preview card `.pv` (canvas, status line, slide strip with the + button). It is always visible: sticky on the right on desktop, sticky at the top on phones.
 - On phones the tab bar is fixed to the bottom of the screen (thumb reach). On desktop it sits above the panels.
 - Applying a template switches to the Photo tab. `toast(message)` shows short status messages.
 
 ### Newer features
+- **Plan tab:** a weekly plan (`rm-week` in localStorage, one post type per weekday, a Make button runs `applyTpl`), a post log (`rm-log`, up to 200 entries: date, type, platform, name, reach, reactions, comments, shares) and a "What works" summary (`renderLog`) that groups by post type and weekday using total engagement divided by total reach. It warns that fewer than 5 posts is too few to trust. The log can be saved as CSV. Everything stays on the device. The tool never posts to or reads from any platform.
+- **Embedded fonts:** Anton, Bebas Neue, Montserrat 800, Poppins 800, Playfair Display 800 and Permanent Marker are stored as base64 woff2 in the `FB` constant (a separate script block at the top of the script area). `loadFonts()` registers them with the `FontFace` API from raw bytes, which also works under strict content security policies, and `draw()` runs again once they are ready. `FONTW` holds fonts that must not be drawn at weight 800 (Anton, Bebas Neue, Marker). They are SIL Open Font License, Latin subset only (other scripts fall back to system fonts). Source: the `@fontsource/*` npm packages.
 - **Highlight words:** `#hl` (comma or space separated) and `#hc` (color). In `draw`, each line is drawn word by word when highlights exist, matching case-insensitively with punctuation stripped.
 - **Split screen:** `#lay` is single, side or stack. A slide stores a second photo (`img2`, `mips2`, `o2`) beside the first (`img`, `mips`, `o1`). `cover()` draws a photo into a clipped rectangle. Dragging moves the photo under the finger. Labels `#lab1` and `#lab2` are drawn as small pills.
 - **Before you post:** checklist in the Save tab. Three automatic checks (short text, 3 hashtags or fewer, no engagement-bait phrases via `BAIT`) and three manual tick boxes (`MAN`). `updChk()` refreshes it. The caption builder also has a Source field (`#c6`) added as "Source: ..." before the hashtags.
@@ -70,12 +72,21 @@ Purple-to-pink gradient (`--a1: #7c5cff`, `--a2: #ff5fa2`), plus `--bg --panel -
 - **Caption builder:** `build()` joins the five caption fields into `#out`. The prefix "My take: " is added to the take field.
 - **Saving:** `saveOne(blob, name)` tries, in order: the Claude artifact `downloads` capability (only inside claude.ai), the Web Share API with files, then a normal download link. `Save all slides` shares all images at once on phones, otherwise builds a ZIP with the built-in `zipStore` writer (`crc32` plus store-only ZIP). No library is used.
 - **Persistence:** `persist()` and `restore()` use `KEYS` (controls, slide-1 text, caption fields).
-- **Offline:** the repo `index.html` links `manifest.json` and registers `sw.js` (only on http or https). `sw.js` caches `./`, `index.html` and `manifest.json` with cache name `rms-v4`.
+- **Offline and updates:** see "Caching" below.
+- **Offline (older note):** the repo `index.html` links `manifest.json` and registers `sw.js` (only on http or https). `sw.js` caches `./`, `index.html` and `manifest.json` with cache name `rms-v7`.
+
+### Caching (important)
+- `sw.js` uses cache name `V` (currently `rms-v7`). Install fetches the core files with `cache: 'reload'` and calls `skipWaiting`. Activate deletes every cache that is not `V` and claims clients.
+- **Page loads (navigations): network first**, with a 4 second timeout, then the saved copy. A normal refresh therefore always gets the latest version when online, and the app still opens offline.
+- **Other files: saved copy first, refreshed in the background.**
+- The page registers the worker with `updateViaCache: 'none'`, checks for updates when the app becomes visible, and shows a toast when a new version takes over.
+- **Always keep `sw.js` non-empty.** An earlier release shipped an empty `sw.js` because a script opened the file for writing before reading it. Verify file sizes before delivering.
+- **Drafts:** the current slides, photos (original files), offsets, zoom, darkening and text are saved to IndexedDB (key `draft`, database `rm-studio`) a moment after any change, and restored on load, so a refresh does not lose work. "Start a new post" clears the content and keeps style settings. Saving is disabled until the restore has finished (`draftReady`) so a blank page can never overwrite a draft.
 
 ## 6. Releasing a change
 
 1. Edit `index.html`.
-2. Bump the cache name in `sw.js` (for example `rms-v4`) so installed copies update.
+2. Bump the cache name in `sw.js` (for example `rms-v7`) so installed copies update.
 3. Commit and push. GitHub Pages republishes in 1 to 3 minutes.
 4. On a device, open the link online and refresh once to pick up the new version.
 
@@ -90,7 +101,8 @@ Run these after any change, on a desktop browser and a real phone if possible.
 - [ ] Try each of the 9 watermark positions.
 - [ ] Save one slide and save all slides. On phones, confirm the share sheet appears.
 - [ ] Copy the caption and paste it somewhere.
-- [ ] Reload the page and confirm settings and caption fields are restored.
+- [ ] Reload the page and confirm settings, captions, slides and photos are restored.
+- [ ] Change `index.html`, bump the cache name, reload online and confirm the new version shows.
 - [ ] Turn on Airplane Mode after one online load and confirm the app still opens.
 - [ ] On iPhone, tap a text box and confirm the page does not zoom.
 

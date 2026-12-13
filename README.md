@@ -9,10 +9,11 @@ Made for the Roam&Meals page: movie facts, movie scenes and food recreations.
 - **App-style layout.** A live preview stays on screen while you switch between Templates, Photo, Text, Page, Caption and Save tabs. On phones the tabs sit at the bottom within thumb reach.
 - **Photo and text posts.** Add a photo, frame it by dragging, zoom, and darken it so the text is easy to read.
 - **Templates.** Ready-made looks for Movie fact, Movie vs my version, Movie scene quote, Food recreation, Did you know?, Top 5 carousel, YouTube thumbnail and Reel or Story cover. Each sets the size, style and a caption starter. You can also save your own current look as a template.
-- **Text controls.** Four fonts, alignment, uppercase, text color, background color and strength, and three background styles (solid bar, soft fade, shadow only).
+- **Text controls.** Ten fonts, including trending ones built in (Montserrat, Poppins, Anton, Bebas Neue, Playfair Display and a handwritten marker font) so text looks the same on iPhone, Android and computers, alignment, uppercase, text color, background color and strength, and three background styles (solid bar, soft fade, shadow only).
 - **Highlight words.** Color one or more words in your hook, such as the number or the movie name.
 - **Split screen.** Side by side or top and bottom with optional labels, ideal for a movie scene versus your own recreation.
 - **Before you post checklist.** Checks text length, hashtag count and engagement bait, plus a reminder to verify the fact, add your own take and name the movie. The caption builder has an optional Source line.
+- **Plan and track.** A weekly plan where each day starts the right template with one tap, a simple post log for your reach and engagement numbers, and a summary of which post types and days work best for you. The log can be saved as a CSV file.
 - **Carousels.** Up to 10 slides, with optional slide numbers (for example 2/5). Duplicate, reorder and delete slides.
 - **Platform sizes.**
   - Square 1:1 (Facebook, Instagram)
@@ -22,7 +23,7 @@ Made for the Roam&Meals page: movie facts, movie scenes and food recreations.
   - Link preview (Facebook, X)
 - **Watermark.** Your page name (default @Roam&Meals) in any of 9 positions.
 - **Caption builder.** Opening line, details, your take, a question and hashtags, joined into one caption with a copy button and character count.
-- **Saved settings.** Your style, watermark and caption fields are remembered on your device. Photos are not saved.
+- **Drafts are saved automatically.** Your slides, photos, text, style, watermark and caption fields are kept on your device, so a refresh or closing the app does not lose your work. Tap **Start a new post** in the Save tab to clear the post and keep your style settings.
 
 ## How to use
 
@@ -39,9 +40,13 @@ Made for the Roam&Meals page: movie facts, movie scenes and food recreations.
 - **Computer:** the image downloads as a PNG.
 - **Carousels:** on phones, all slides are shared at once. If that is not available, a ZIP file is saved instead.
 
+## Fonts and licenses
+
+Anton, Bebas Neue, Montserrat, Poppins, Playfair Display and Permanent Marker are embedded in `index.html` under the SIL Open Font License, which allows free use, including in commercial work.
+
 ## Privacy
 
-Everything happens on your device. Photos and text are never uploaded anywhere, and the tool uses no outside services or libraries. Style and caption settings are stored in your browser's local storage only.
+Everything happens on your device. Photos and text are never uploaded anywhere, and the tool uses no outside services or libraries. Drafts and settings are stored in your browser's local storage and IndexedDB only.
 
 ## Files
 
@@ -84,10 +89,17 @@ On a computer or Android phone you can save `index.html` and open it directly in
 
 ## Known limitations
 
+- Built-in fonts cover English and other Latin-script text. Other writing systems fall back to the device font.
 - The app icons are simple placeholders and have not been checked on real devices.
 - Saving images depends on your browser. If the share sheet does not appear, the tool falls back to a normal download.
-- Settings stored in the browser can be cleared by the device if the app is not used for a long time, especially in a regular Safari tab.
+- Drafts and settings live in the browser. Clearing website data, or the device clearing it after long non-use (especially in a regular Safari tab), erases them. Saved images are not affected.
 - Not every device and browser version has been tested.
+
+## Monetization notes
+
+No tool can guarantee monetization. What decides it is mainly original content, steady posting, an engaged audience and meeting the platform's current rules, which change over time. Check the current eligibility and policy pages for each platform. Roam&Meals Studio helps with the practical side: consistent posting, fewer mistakes, and finding out from your own numbers what works.
+
+A simple routine: plan the week on the Plan tab, make the posts, tick the Before you post checklist, log each post's numbers after a day or two, and do more of what the summary shows works best.
 
 ## Content tips
 
@@ -98,4 +110,8 @@ On a computer or Android phone you can save `index.html` and open it directly in
 
 ## Updating
 
-To change the tool, replace `index.html` in the repository. If the old version still shows on a device, open the page online and refresh it. You can also change `rms-v4` to a new name in `sw.js` so devices fetch the new version.
+Opening the app while online always checks for the newest version. If a new version is installed in the background you will see a message to reload. Reloading once shows it.
+
+### Updating the files (for the owner)
+
+To change the tool, replace `index.html` in the repository. If the old version still shows on a device, open the page online and refresh it. You can also change `rms-v7` to a new name in `sw.js` so devices fetch the new version.
