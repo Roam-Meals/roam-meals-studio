@@ -1,4 +1,4 @@
-const V='rms-v7',CORE=['./','index.html','manifest.json','icon-192.png','icon-512.png','apple-touch-icon.png'];
+const V='rms-v9',CORE=['./','index.html','manifest.json','icon-192.png','icon-512.png','apple-touch-icon.png'];
 
 self.addEventListener('install',e=>{
   self.skipWaiting();
