@@ -44,7 +44,7 @@ There is no build step, no package manager and no dependencies. Keep it that way
 ## 5. Architecture
 
 ### Layout
-- App-style layout. `.controls` holds a tab bar (`#nav`) and six panels (`.panel`, one visible at a time): Templates, Photo (plus slide tools), Text, Page (watermark), Caption, Save, Plan. `tab(name)` switches panels.
+- App-style layout. `.controls` holds a tab bar (`#nav`) and seven panels (`.panel`, one visible at a time): Templates, Photo (plus slide tools), Text, Page (watermark), Caption, Save, Plan. `tab(name)` switches panels.
 - `.stage` holds the live preview card `.pv` (canvas, status line, slide strip with the + button). It is always visible: sticky on the right on desktop, sticky at the top on phones.
 - On phones the tab bar is fixed to the bottom of the screen (thumb reach). On desktop it sits above the panels.
 - Applying a template switches to the Photo tab. `toast(message)` shows short status messages.
@@ -54,9 +54,18 @@ There is no build step, no package manager and no dependencies. Keep it that way
 - `hardRefresh()` (Update app): if online it saves the draft, unregisters the service worker, deletes all caches and reloads. If there is no service worker it just reloads. It refuses to wipe caches while offline. Drafts and the post log live in IndexedDB and localStorage, which are not touched.
 - When a new service worker takes over, `showUpdate()` shows a banner with a Reload button.
 - **Release rule:** change `APP_VERSION` in `index.html` and the cache name `V` in `sw.js` together.
+- Default watermark position is top right (`#wpos` has `selected` on `tr`). A one-time migration (`rm-m1` flag) moves a saved top-left default to top right. Split-screen labels sit at the top left of each half, so a top-left watermark would collide with them.
 - The slide limit of 10 is enforced in code (`add`, `dup`, `applyTpl`), not just by disabling buttons.
 
+### Undo and redo
+- Buttons ↶ and ↷ sit at the left of the slide strip. Ctrl or Cmd + Z, and Ctrl or Cmd + Shift + Z (or Y), also work when the cursor is not in a text box (text boxes keep their own native undo).
+- History is a list of snapshots (`hist`, index `hi`, max 60). A snapshot holds every control value (`CTL`) and a copy of every slide (photos are shared by reference, marks and offsets are copied). `stateKey()` is a cheap fingerprint; `commitNow()` only adds a step when it changed. Changes are committed 500 ms after the last edit (`scheduleHist`, called from the live `draw()`), so a drag or a burst of typing is one step. `undo()` and `redo()` commit any pending change first.
+- Switching slides alone is not a step (the current slide is left out of the fingerprint), but undo returns you to the slide where the change happened.
+- Photos, slide changes, templates and "Start a new post" are all undoable. History is not saved: it resets on reload and after the draft is restored.
+
 ### Newer features
+- **Spot the detail marks:** each slide has `marks` (up to 8): `{t:'circle'|'arrow'|'zoom',x,y,r,col,a}` with x and y as fractions of the canvas. `drawMarks()` runs after the photo and darkening and before the text. A zoom mark copies the area under its ring into a temporary canvas and shows it enlarged in a circle placed on the opposite side, kept inside the photo area (`PH`). Marks are hit-tested before photo dragging in `pointerdown`; the selected mark gets a dashed ring only on the live preview (`arguments.length===0` in `draw`), never in exports, so single-slide saving re-renders a clean copy first. Marks are saved in drafts and copied by Duplicate.
+- **Save this post in all sizes:** `#dlsizes` renders the current slide as square, portrait and story sizes by temporarily switching `#fmt`, then shares the images (phones) or saves a ZIP.
 - **Photo + info card layout:** `#lay` value `card`. The photo fills the top 56 percent of the image and `drawCard()` draws a panel below (panel color = background color `#bc`, text color = `#tc`). The slide text is split by lines: line 1 title, line 2 subtitle, line 3 onward description (the description shrinks to fit). The watermark is drawn centered at the bottom of the card. The overlay text styles and highlight words do not apply in this layout. The "Movie card" template sets it up. Works well for movie carousels: one movie per slide.
 - **Plan tab:** a weekly plan (`rm-week` in localStorage, one post type per weekday, a Make button runs `applyTpl`), a post log (`rm-log`, up to 200 entries: date, type, platform, name, reach, reactions, comments, shares) and a "What works" summary (`renderLog`) that groups by post type and weekday using total engagement divided by total reach. It warns that fewer than 5 posts is too few to trust. The log can be saved as CSV. Everything stays on the device. The tool never posts to or reads from any platform.
 - **Embedded fonts:** Anton, Bebas Neue, Montserrat 800, Poppins 800, Playfair Display 800 and Permanent Marker are stored as base64 woff2 in the `FB` constant (a separate script block at the top of the script area). `loadFonts()` registers them with the `FontFace` API from raw bytes, which also works under strict content security policies, and `draw()` runs again once they are ready. `FONTW` holds fonts that must not be drawn at weight 800 (Anton, Bebas Neue, Marker). They are SIL Open Font License, Latin subset only (other scripts fall back to system fonts). Source: the `@fontsource/*` npm packages.
@@ -81,10 +90,10 @@ Purple-to-pink gradient (`--a1: #7c5cff`, `--a2: #ff5fa2`), plus `--bg --panel -
 - **Saving:** `saveOne(blob, name)` tries, in order: the Claude artifact `downloads` capability (only inside claude.ai), the Web Share API with files, then a normal download link. `Save all slides` shares all images at once on phones, otherwise builds a ZIP with the built-in `zipStore` writer (`crc32` plus store-only ZIP). No library is used.
 - **Persistence:** `persist()` and `restore()` use `KEYS` (controls, slide-1 text, caption fields).
 - **Offline and updates:** see "Caching" below.
-- **Offline (older note):** the repo `index.html` links `manifest.json` and registers `sw.js` (only on http or https). `sw.js` caches `./`, `index.html` and `manifest.json` with cache name `rms-v9`.
+- **Offline (older note):** the repo `index.html` links `manifest.json` and registers `sw.js` (only on http or https). `sw.js` caches `./`, `index.html` and `manifest.json` with cache name `rms-v13`.
 
 ### Caching (important)
-- `sw.js` uses cache name `V` (currently `rms-v9`). Install fetches the core files with `cache: 'reload'` and calls `skipWaiting`. Activate deletes every cache that is not `V` and claims clients.
+- `sw.js` uses cache name `V` (currently `rms-v13`). Install fetches the core files with `cache: 'reload'` and calls `skipWaiting`. Activate deletes every cache that is not `V` and claims clients.
 - **Page loads (navigations): network first**, with a 4 second timeout, then the saved copy. A normal refresh therefore always gets the latest version when online, and the app still opens offline.
 - **Other files: saved copy first, refreshed in the background.**
 - The page registers the worker with `updateViaCache: 'none'`, checks for updates when the app becomes visible, and shows a toast when a new version takes over.
@@ -94,7 +103,7 @@ Purple-to-pink gradient (`--a1: #7c5cff`, `--a2: #ff5fa2`), plus `--bg --panel -
 ## 6. Releasing a change
 
 1. Edit `index.html`.
-2. Bump the cache name in `sw.js` (for example `rms-v9`) so installed copies update.
+2. Bump the cache name in `sw.js` (for example `rms-v13`) so installed copies update.
 3. Commit and push. GitHub Pages republishes in 1 to 3 minutes.
 4. On a device, open the link online and refresh once to pick up the new version.
 
@@ -109,7 +118,14 @@ Run these after any change, on a desktop browser and a real phone if possible.
 - [ ] Try each of the 9 watermark positions.
 - [ ] Save one slide and save all slides. On phones, confirm the share sheet appears.
 - [ ] Copy the caption and paste it somewhere.
-- [ ] Reload the page and confirm settings, captions, slides and photos are restored.
+- [ ] Reload the page and confirm settings, captions, slides, photos and marks are restored.
+- [ ] Make a few edits (text, a mark, a photo move, a template) and confirm Undo and Redo step through them in order, also right after typing with no pause.
+- [ ] Add a circle, an arrow and a zoom mark, drag each with a finger, and save the slide. The saved image must not show the dashed selection ring.
+- [ ] Try the Movie card layout with a long description and confirm it shrinks to fit.
+- [ ] Tap Save this post in all sizes and confirm three images arrive (square, portrait, story).
+- [ ] Open the ⋯ menu: Start a new post and Update app both work. Update app must refuse to run offline.
+- [ ] Plan tab: tap Make on a day, add a log entry, delete it, and save the CSV.
+- [ ] Open the Home Screen app twice after a release and confirm the new version number shows in the ⋯ menu.
 - [ ] Change `index.html`, bump the cache name, reload online and confirm the new version shows.
 - [ ] Turn on Airplane Mode after one online load and confirm the app still opens.
 - [ ] On iPhone, tap a text box and confirm the page does not zoom.

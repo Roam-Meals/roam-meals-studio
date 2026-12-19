@@ -8,10 +8,13 @@ Made for the Roam&Meals page: movie facts, movie scenes and food recreations.
 
 - **App-style layout.** A live preview stays on screen while you switch between Templates, Photo, Text, Page, Caption and Save tabs. On phones the tabs sit at the bottom within thumb reach.
 - **Photo and text posts.** Add a photo, frame it by dragging, zoom, and darken it so the text is easy to read.
-- **Templates.** Ready-made looks for Movie fact, Movie card, Recipe card, Movie review card, This or that poll, Movie vs my version, Movie scene quote, Food recreation, Did you know?, Top 5 carousel, YouTube thumbnail and Reel or Story cover. Each sets the size, style and a caption starter. You can also save your own current look as a template.
+- **Templates.** Ready-made looks for Movie fact, Movie card, Recipe card, Movie review card, This or that poll, Spot the detail, Movie vs my version, Movie scene quote, Food recreation, Did you know?, Top 5 carousel, YouTube thumbnail and Reel or Story cover. Each sets the size, style and a caption starter. You can also save your own current look as a template.
 - **Text controls.** Ten fonts, including trending ones built in (Montserrat, Poppins, Anton, Bebas Neue, Playfair Display and a handwritten marker font) so text looks the same on iPhone, Android and computers, alignment, uppercase, text color, background color and strength, and three background styles (solid bar, soft fade, shadow only).
 - **Highlight words.** Color one or more words in your hook, such as the number or the movie name.
 - **Photo + info card.** A photo on top with a clean card below holding a title, a subtitle and a description, plus your page name. Made for movie carousels, one movie per slide.
+- **Undo and redo.** The ↶ and ↷ buttons next to the slide numbers step back and forward through up to 60 changes: text, style, photos, marks, slides, templates and even Start a new post. On a computer, Ctrl or Cmd + Z also works. Undo history is cleared when you close or refresh the app.
+- **Spot the detail.** Add a circle, an arrow or a zoom callout to a photo and drag it into place. Perfect for "did you notice this?" movie posts.
+- **Save in all sizes.** Export one post as square, portrait and vertical in one go.
 - **Split screen.** Side by side or top and bottom with optional labels, ideal for a movie scene versus your own recreation.
 - **Before you post checklist.** Checks text length, hashtag count and engagement bait, plus a reminder to verify the fact, add your own take and name the movie. The caption builder has an optional Source line.
 - **Plan and track.** A weekly plan where each day starts the right template with one tap, a simple post log for your reach and engagement numbers, and a summary of which post types and days work best for you. The log can be saved as a CSV file.
@@ -77,7 +80,7 @@ Tap the **⋯** button next to the slide numbers to open the menu:
 When a new version is installed in the background, a banner appears with a **Reload** button.
 
 ### If the Home Screen app is stuck on an old version
-1. Open your link in Safari with `?v=9` added at the end, for example `https://YOURUSERNAME.github.io/YOUR-REPO/?v=9`.
+1. Open your link in Safari with `?v=13` added at the end, for example `https://YOURUSERNAME.github.io/YOUR-REPO/?v=13`.
 2. Wait a few seconds, then fully close the Home Screen app and open it again.
 3. If it is still old, remove the Home Screen app, clear the site's data in Settings, then Safari, then Advanced, then Website Data, and add it again.
 
@@ -129,4 +132,4 @@ Opening the app while online always checks for the newest version. If a new vers
 
 ### Updating the files (for the owner)
 
-To change the tool, replace `index.html` in the repository. If the old version still shows on a device, open the page online and refresh it. You can also change `rms-v9` to a new name in `sw.js` so devices fetch the new version.
+To change the tool, replace `index.html` in the repository. If the old version still shows on a device, open the page online and refresh it. You can also change `rms-v13` to a new name in `sw.js` so devices fetch the new version.

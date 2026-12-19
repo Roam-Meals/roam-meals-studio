@@ -49,7 +49,15 @@ There is no build step, no package manager and no dependencies. Keep it that way
 - On phones the tab bar is fixed to the bottom of the screen (thumb reach). On desktop it sits above the panels.
 - Applying a template switches to the Photo tab. `toast(message)` shows short status messages.
 
+### App menu and updates
+- The **⋯** button next to the slide numbers opens a bottom sheet: Start a new post (same as the Save tab button), Update app and the version number. It sits in the sticky preview so it is always reachable, including in a Home Screen app that has no browser refresh button.
+- `hardRefresh()` (Update app): if online it saves the draft, unregisters the service worker, deletes all caches and reloads. If there is no service worker it just reloads. It refuses to wipe caches while offline. Drafts and the post log live in IndexedDB and localStorage, which are not touched.
+- When a new service worker takes over, `showUpdate()` shows a banner with a Reload button.
+- **Release rule:** change `APP_VERSION` in `index.html` and the cache name `V` in `sw.js` together.
+- The slide limit of 10 is enforced in code (`add`, `dup`, `applyTpl`), not just by disabling buttons.
+
 ### Newer features
+- **Photo + info card layout:** `#lay` value `card`. The photo fills the top 56 percent of the image and `drawCard()` draws a panel below (panel color = background color `#bc`, text color = `#tc`). The slide text is split by lines: line 1 title, line 2 subtitle, line 3 onward description (the description shrinks to fit). The watermark is drawn centered at the bottom of the card. The overlay text styles and highlight words do not apply in this layout. The "Movie card" template sets it up. Works well for movie carousels: one movie per slide.
 - **Plan tab:** a weekly plan (`rm-week` in localStorage, one post type per weekday, a Make button runs `applyTpl`), a post log (`rm-log`, up to 200 entries: date, type, platform, name, reach, reactions, comments, shares) and a "What works" summary (`renderLog`) that groups by post type and weekday using total engagement divided by total reach. It warns that fewer than 5 posts is too few to trust. The log can be saved as CSV. Everything stays on the device. The tool never posts to or reads from any platform.
 - **Embedded fonts:** Anton, Bebas Neue, Montserrat 800, Poppins 800, Playfair Display 800 and Permanent Marker are stored as base64 woff2 in the `FB` constant (a separate script block at the top of the script area). `loadFonts()` registers them with the `FontFace` API from raw bytes, which also works under strict content security policies, and `draw()` runs again once they are ready. `FONTW` holds fonts that must not be drawn at weight 800 (Anton, Bebas Neue, Marker). They are SIL Open Font License, Latin subset only (other scripts fall back to system fonts). Source: the `@fontsource/*` npm packages.
 - **Highlight words:** `#hl` (comma or space separated) and `#hc` (color). In `draw`, each line is drawn word by word when highlights exist, matching case-insensitively with punctuation stripped.
@@ -73,10 +81,10 @@ Purple-to-pink gradient (`--a1: #7c5cff`, `--a2: #ff5fa2`), plus `--bg --panel -
 - **Saving:** `saveOne(blob, name)` tries, in order: the Claude artifact `downloads` capability (only inside claude.ai), the Web Share API with files, then a normal download link. `Save all slides` shares all images at once on phones, otherwise builds a ZIP with the built-in `zipStore` writer (`crc32` plus store-only ZIP). No library is used.
 - **Persistence:** `persist()` and `restore()` use `KEYS` (controls, slide-1 text, caption fields).
 - **Offline and updates:** see "Caching" below.
-- **Offline (older note):** the repo `index.html` links `manifest.json` and registers `sw.js` (only on http or https). `sw.js` caches `./`, `index.html` and `manifest.json` with cache name `rms-v7`.
+- **Offline (older note):** the repo `index.html` links `manifest.json` and registers `sw.js` (only on http or https). `sw.js` caches `./`, `index.html` and `manifest.json` with cache name `rms-v9`.
 
 ### Caching (important)
-- `sw.js` uses cache name `V` (currently `rms-v7`). Install fetches the core files with `cache: 'reload'` and calls `skipWaiting`. Activate deletes every cache that is not `V` and claims clients.
+- `sw.js` uses cache name `V` (currently `rms-v9`). Install fetches the core files with `cache: 'reload'` and calls `skipWaiting`. Activate deletes every cache that is not `V` and claims clients.
 - **Page loads (navigations): network first**, with a 4 second timeout, then the saved copy. A normal refresh therefore always gets the latest version when online, and the app still opens offline.
 - **Other files: saved copy first, refreshed in the background.**
 - The page registers the worker with `updateViaCache: 'none'`, checks for updates when the app becomes visible, and shows a toast when a new version takes over.
@@ -86,7 +94,7 @@ Purple-to-pink gradient (`--a1: #7c5cff`, `--a2: #ff5fa2`), plus `--bg --panel -
 ## 6. Releasing a change
 
 1. Edit `index.html`.
-2. Bump the cache name in `sw.js` (for example `rms-v7`) so installed copies update.
+2. Bump the cache name in `sw.js` (for example `rms-v9`) so installed copies update.
 3. Commit and push. GitHub Pages republishes in 1 to 3 minutes.
 4. On a device, open the link online and refresh once to pick up the new version.
 

@@ -108,6 +108,13 @@ input[type=number],input[type=date]{width:100%;padding:8px 10px;border:1px solid
 .wk span{font-weight:600;font-size:.9rem}.wk.today span{color:var(--accent)}
 .lg{display:flex;gap:6px;align-items:center;font-size:.82rem;border-top:1px solid var(--line);padding:6px 0}.lg span{flex:1}
 .lg button{flex:0 0 40px;padding:4px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;display:flex;align-items:flex-end;justify-content:center}.sheet[hidden]{display:none}
+.sheetbox{width:100%;max-width:460px;background:var(--panel);border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+.sheetbox h2{margin:0 0 6px;font-size:1rem}.sheetbox button{width:100%;margin-top:8px}.sheetbox .help{margin:6px 0 10px}
+.upd{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:45;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between}.upd[hidden]{display:none}
+.upd button{background:var(--accent);color:var(--accent-ink);border:0;font-weight:700;padding:8px 14px}
+.stripbar #menub{min-width:44px;font-weight:700}
+@media(min-width:860px){.sheet{align-items:center}.sheetbox{border-radius:18px}.upd{bottom:24px;left:auto;right:24px;max-width:360px}}
 </style>
 </head>
 <body>
@@ -132,7 +139,7 @@ input[type=number],input[type=date]{width:100%;padding:8px 10px;border:1px solid
     <p class="help">Choose a photo for the slide you’re editing. Your own photos work best.</p>
     <input id="file" type="file" accept="image/*" aria-label="Choose your photo">
     <label for="lay">Layout</label>
-    <select id="lay"><option value="single">Single photo</option><option value="side">Split: side by side</option><option value="stack">Split: top and bottom</option></select>
+    <select id="lay"><option value="single">Single photo</option><option value="card">Photo + info card</option><option value="side">Split: side by side</option><option value="stack">Split: top and bottom</option></select>
     <div id="split" style="display:none"><label for="file2">Second photo</label><input id="file2" type="file" accept="image/*">
       <div class="row"><div><label for="lab1">Label 1</label><input id="lab1" type="text" placeholder="Movie"></div><div><label for="lab2">Label 2</label><input id="lab2" type="text" placeholder="Mine"></div></div></div>
     <div class="row"><div><label for="zoom">Zoom</label><input id="zoom" type="range" min="100" max="300" value="100"></div>
@@ -152,6 +159,7 @@ input[type=number],input[type=date]{width:100%;padding:8px 10px;border:1px solid
     <label for="txt">Text on this slide</label>
     <textarea id="txt" placeholder="Type your hook line">$250 makeup budget. One Oscar.</textarea>
     <div class="count" id="wc"></div>
+    <p class="hint" id="cardhint" style="display:none;text-align:left;margin:4px 0 0">Card layout: line 1 is the title, line 2 the subtitle, and line 3 onward the description.</p>
     <div class="row"><div><label for="hl">Highlight words</label><input id="hl" type="text" placeholder="e.g. $250, Oscar"></div><div><label for="hc">Highlight color</label><input id="hc" type="color" value="#ffd400"></div></div>
     <div class="row">
       <div><label for="font">Font</label><select id="font"><optgroup label="Trending"><option value="montserrat">Montserrat (modern bold)</option><option value="poppins">Poppins (friendly bold)</option><option value="anton">Anton (poster)</option><option value="bebas">Bebas Neue (tall caps)</option><option value="playfair">Playfair (editorial serif)</option><option value="marker">Marker (handwritten)</option></optgroup><optgroup label="Classic"><option value="sans">Clean sans</option><option value="impact">Condensed</option><option value="serif">Classic serif</option><option value="round">Friendly</option></optgroup></select></div>
@@ -221,9 +229,19 @@ input[type=number],input[type=date]{width:100%;padding:8px 10px;border:1px solid
 <div class="stage"><div class="card pv">
   <canvas id="c" width="1080" height="1080" aria-label="Post preview"></canvas>
   <p class="hint" id="status">Add a photo to begin. Your preview appears here.</p>
-  <div class="stripbar"><div class="strip" id="strip" role="group" aria-label="Slides"></div><button id="add" aria-label="Add slide">+</button></div>
+  <div class="stripbar"><div class="strip" id="strip" role="group" aria-label="Slides"></div><button id="add" aria-label="Add slide">+</button><button id="menub" aria-label="More options" aria-haspopup="dialog">⋯</button></div>
 </div></div>
 </div>
+<div class="sheet" id="sheet" hidden><div class="sheetbox" role="dialog" aria-label="App menu">
+  <h2>Menu</h2>
+  <button id="mnew">Start a new post</button>
+  <p class="help">Clears the slides, photos and caption. Your style settings, templates and log are kept.</p>
+  <button id="mupd">Update app</button>
+  <p class="help">Gets the latest version of the app. Your draft and log are kept.</p>
+  <p class="hint" id="ver"></p>
+  <button id="mclose" class="primary">Close</button>
+</div></div>
+<div class="upd" id="upd" hidden><span>A new version is ready.</span><button id="updgo">Reload</button></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -255,6 +273,23 @@ function cover(im,mips,o,zoom,rx,ry,rw,rh,ph){
     x.fillText(ph,rx+rw/2,ry+rh*.38);
   }
   x.restore();
+}
+function drawCard(s,W,H,PH){
+  x.fillStyle=$('bc').value;x.fillRect(0,PH,W,H-PH);
+  const ln=s.txt.split('\n'),title=(ln[0]||'').trim(),sub=(ln[1]||'').trim(),body=ln.slice(2).join('\n').trim();
+  const pad=Math.round(W*.045),fam=FONTS[$('font').value],wt=FONTW[$('font').value]||800;
+  x.fillStyle=$('tc').value;x.textBaseline='top';x.textAlign='center';x.shadowBlur=0;
+  let y=PH+Math.round(H*.03);const ts=Math.round(W*.058);
+  x.font=`${wt} ${ts}px ${fam}`;
+  wrapText(title,W-pad*2).forEach(l=>{x.fillText(l,W/2,y);y+=ts*1.15});
+  if(sub){const ss=Math.round(W*.032);x.font=`500 ${ss}px ${FONTS.sans}`;y+=ss*.2;wrapText(sub,W-pad*2).forEach(l=>{x.fillText(l,W/2,y);y+=ss*1.3})}
+  if(body){
+    y+=Math.round(H*.025);const bottom=H-Math.round(H*.07),bw=wt===400?400:700;let bs=Math.round(W*.034),lines=[];
+    for(;bs>=Math.round(W*.02);bs-=2){x.font=`${bw} ${bs}px ${fam}`;lines=wrapText(body,W-pad*2);if(y+lines.length*bs*1.3<=bottom)break}
+    x.textAlign='left';lines.forEach((l,i)=>x.fillText(l,pad,y+i*bs*1.3));
+  }
+  const wm=$('wm').value.trim();
+  if(wm){x.textAlign='center';x.textBaseline='bottom';x.font=`700 ${Math.round(W*.027)}px ${FONTS.sans}`;x.fillText(wm,W/2,H-Math.round(H*.02))}
 }
 function pill(t,px,py,W){
   if(!t)return;const fz=Math.round(W*.03);x.font='700 '+fz+'px '+FONTS.sans;
@@ -312,8 +347,8 @@ function renderStrip(){
   $('del').disabled=slides.length<2;updChk();$('mvl').disabled=cur<1;$('mvr').disabled=cur>=slides.length-1;
   $('add').disabled=$('dup').disabled=slides.length>=10;
 }
-$('add').onclick=()=>{slides.splice(cur+1,0,mk());select(cur+1)};
-$('dup').onclick=()=>{slides.splice(cur+1,0,{...slides[cur],o1:{...slides[cur].o1},o2:{...slides[cur].o2}});select(cur+1)};
+$('add').onclick=()=>{if(slides.length>=10){toast('A carousel can have up to 10 slides');return}slides.splice(cur+1,0,mk());select(cur+1)};
+$('dup').onclick=()=>{if(slides.length>=10){toast('A carousel can have up to 10 slides');return}slides.splice(cur+1,0,{...slides[cur],o1:{...slides[cur].o1},o2:{...slides[cur].o2}});select(cur+1)};
 $('del').onclick=()=>{if(slides.length<2)return;slides.splice(cur,1);select(Math.min(cur,slides.length-1))};
 $('mvl').onclick=()=>{if(cur<1)return;[slides[cur-1],slides[cur]]=[slides[cur],slides[cur-1]];select(cur-1)};
 $('mvr').onclick=()=>{if(cur>=slides.length-1)return;[slides[cur+1],slides[cur]]=[slides[cur],slides[cur+1]];select(cur+1)};
@@ -337,21 +372,23 @@ function draw(s=slides[cur]){
   c.width=W;c.height=H;$('ptip').textContent=TIPS[$('fmt').value]||'';
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
   x.fillStyle='#2b3138';x.fillRect(0,0,W,H);
-  const L=$('lay').value,gap=L==='single'?0:6;$('split').style.display=L==='single'?'none':'';
-  if(L==='single')cover(s.img,s.mips,s.o1,s.zoom,0,0,W,H,'Add a photo to begin');
+  const L=$('lay').value,card=L==='card',PH=card?Math.round(H*.56):H,gap=(L==='single'||card)?0:6;$('split').style.display=(L==='single'||card)?'none':'';$('cardhint').style.display=card?'':'none';
+  if(L==='single'||card)cover(s.img,s.mips,s.o1,s.zoom,0,0,W,PH,'Add a photo to begin');
   else{
     x.fillStyle='#fff';x.fillRect(0,0,W,H);
     if(L==='side'){const hw=(W-gap)/2;cover(s.img,s.mips,s.o1,s.zoom,0,0,hw,H,'Photo 1');cover(s.img2,s.mips2,s.o2,s.zoom,hw+gap,0,hw,H,'Photo 2')}
     else{const hh=(H-gap)/2;cover(s.img,s.mips,s.o1,s.zoom,0,0,W,hh,'Photo 1');cover(s.img2,s.mips2,s.o2,s.zoom,0,hh+gap,W,hh,'Photo 2')}
   }
   const dim=s.dim/100;
-  if(dim>0){x.fillStyle=`rgba(0,0,0,${dim})`;x.fillRect(0,0,W,H)}
+  if(dim>0){x.fillStyle=`rgba(0,0,0,${dim})`;x.fillRect(0,0,W,PH)}
 
-  if(L!=='single'){
+  if(L==='side'||L==='stack'){
     const m=Math.round(W*.02),hw=(W-gap)/2,hh=(H-gap)/2;
     pill($('lab1').value.trim(),m,m,W);
     if(L==='side')pill($('lab2').value.trim(),hw+gap+m,m,W);else pill($('lab2').value.trim(),m,hh+gap+m,W);
   }
+  if(card)drawCard(s,W,H,PH);
+  if(!card){
   let text=s.txt.trim();
   if($('caps').checked)text=text.toUpperCase();
   const fs=+$('size').value*(W/1080>1?1:1)*(H<800?.8:1);
@@ -384,15 +421,16 @@ function draw(s=slides[cur]){
   });
   x.shadowBlur=0;x.shadowOffsetY=0;
 
+  }
   if(slides.length>1&&$('num').checked){
     const t=(slides.indexOf(s)+1)+'/'+slides.length,fz=Math.round(W*.03);
     x.font=`700 ${fz}px ${FONTS.sans}`;
-    const tw=x.measureText(t).width,ph=fz*1.7,pw=tw+fz*1.6,wp=$('wpos').value,hasWm=$('wm').value.trim(),atTop=pos!=='top',flip=hasWm&&((wp==='tc'&&atTop)||(wp==='bc'&&!atTop)),py=(atTop!==flip)?W*.025:H-ph-W*.025;
+    const tw=x.measureText(t).width,ph=fz*1.7,pw=tw+fz*1.6,wp=$('wpos').value,hasWm=$('wm').value.trim(),atTop=$('pos').value!=='top',flip=hasWm&&((wp==='tc'&&atTop)||(wp==='bc'&&!atTop)),py=(atTop!==flip)?W*.025:H-ph-W*.025;
     x.fillStyle='rgba(0,0,0,.6)';x.fillRect(W/2-pw/2,py,pw,ph);
     x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(t,W/2,py+ph/2+1);
   }
   const wm=$('wm').value.trim();
-  if(wm){
+  if(wm&&!card){
     const m=Math.round(W*.025),my=m+(H>1600?150:0),p=$('wpos').value;
     x.font=`700 ${Math.round(W*.027)}px ${FONTS.sans}`;
     x.textAlign={l:'left',c:'center',r:'right'}[p[1]];x.textBaseline={t:'top',m:'middle',b:'bottom'}[p[0]];
@@ -400,7 +438,7 @@ function draw(s=slides[cur]){
     x.fillText(wm,{l:m,c:W/2,r:W-m}[p[1]],{t:my,m:H/2,b:H-my}[p[0]]);x.shadowBlur=0;
   }
   const words=s.txt.trim().split(/\s+/).filter(Boolean).length;
-  $('wc').textContent=words+' words'+(words>14?'. Aim for 14 or fewer.':'');
+  $('wc').textContent=words+' words'+(words>14&&!card?'. Aim for 14 or fewer.':'');
 }
 
 const caps=['c1','c2','c3','c4','c5','c6'];
@@ -479,7 +517,11 @@ const TEMPLATES=[
  {name:'Top 5 carousel',note:'5 slides to swipe',set:{...L1,fmt:'1080x1350'},slides:['5 facts you missed','Fact 1','Fact 2','Fact 3','Which one surprised you most?'],cap:{c4:'Which fact surprised you most?',c5:'#MovieFacts #Top5'}},
  {name:'YouTube thumbnail',note:'Widescreen, big yellow text',set:{...L1,fmt:'1280x720',font:'anton',style:'none',pos:'center',size:118,op:70,tc:'#ffe14d',caps:true,num:false},txt:'You won’t believe this',cap:{c5:'#YouTube'}},
  {name:'Reel or Story cover',note:'Vertical, text in the middle',set:{...L1,fmt:'1080x1920',style:'fade',pos:'center',size:92,op:80,num:false},txt:'Watch till the end',cap:{c4:'What should we make next?'}},
- {name:'Movie vs my version',note:'Split screen: scene and yours',set:{...L1,fmt:'1080x1080',lay:'side',lab1:'Movie',lab2:'Our version',size:70},txt:'Movie vs. our version',cap:{c4:'Which one would you eat?',c5:'#MovieFood #FoodFromMovies'}}
+ {name:'Movie vs my version',note:'Split screen: scene and yours',set:{...L1,fmt:'1080x1080',lay:'side',lab1:'Movie',lab2:'Our version',size:70},txt:'Movie vs. our version',cap:{c4:'Which one would you eat?',c5:'#MovieFood #FoodFromMovies'}},
+ {name:'Movie card',note:'Photo on top, info card below',set:{...L1,fmt:'1080x1350',lay:'card',bc:'#ffffff',tc:'#111111'},txt:'Movie title\nDir. Director name (year)\nWrite a short description of the movie in two or three sentences.',cap:{c4:'Have you watched this one?',c5:'#MovieRecommendations #Cinephile'}},
+ {name:'Recipe card',note:'Dish, movie and ingredients',set:{...L1,fmt:'1080x1350',lay:'card',bc:'#fff7ec',tc:'#2a1a0a',font:'poppins'},txt:'Dish name\nFrom the movie: Movie title\nIngredients: list them here. Steps: write 3 short steps.',cap:{c4:'Would you cook this?',c5:'#MovieRecipes #FoodFromMovies'}},
+ {name:'Movie review card',note:'Rating and short review',set:{...L1,fmt:'1080x1350',lay:'card',bc:'#111111',tc:'#ffffff'},txt:'Movie title\nMy rating: 4/5. Dir. Director name (year)\nWrite your honest review in two or three sentences. What worked and what did not?',cap:{c4:'What would you rate it?',c5:'#MovieReview #Cinephile'}},
+ {name:'This or that poll',note:'Split screen vote',set:{...L1,fmt:'1080x1080',lay:'side',lab1:'Option A',lab2:'Option B',size:70},txt:'Which one would you pick?',cap:{c4:'A or B? Tell us your pick.',c5:'#ThisOrThat #Movies'}}
 ];
 function getTpls(){try{return JSON.parse(localStorage.getItem('rm-tpls')||'[]')}catch(e){return[]}}
 function putTpls(l){try{localStorage.setItem('rm-tpls',JSON.stringify(l))}catch(e){}}
@@ -604,6 +646,32 @@ $('newpost').onclick=()=>{
   slides=[mk()];cur=0;$('txt').value='';['c1','c2','c3','c4','c5','c6'].forEach(k=>$(k).value='');
   select(0);build();updChk();persist();toast('Started a new post. Your style settings are kept.');
 };
+const APP_VERSION='1.9 (cache rms-v9)';
+$('ver').textContent='Version '+APP_VERSION;
+const sheet=$('sheet');
+$('menub').onclick=()=>{sheet.hidden=false};
+$('mclose').onclick=()=>{sheet.hidden=true};
+sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')sheet.hidden=true});
+$('mnew').onclick=()=>{sheet.hidden=true;$('newpost').click()};
+$('updgo').onclick=()=>location.reload();
+function showUpdate(){$('upd').hidden=false}
+async function hardRefresh(){
+  sheet.hidden=true;
+  try{
+    const regs='serviceWorker' in navigator?await navigator.serviceWorker.getRegistrations():[];
+    if(!regs.length){location.reload();return}
+    if(!navigator.onLine){toast('You’re offline. Connect to the internet to update.');return}
+    const r=await fetch(location.href.split('#')[0],{cache:'no-store'});
+    if(!r.ok)throw new Error('bad');
+    toast('Updating…');
+    await saveDraft();
+    await Promise.all(regs.map(g=>g.unregister()));
+    const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));
+    location.reload();
+  }catch(e){toast('Couldn’t reach the server. Try again when you are online.')}
+}
+$('mupd').onclick=hardRefresh;
 const MAN=['I checked the fact with a reliable source','I added my own take or my own photo','I named the movie or dish'];
 const BAIT=/(like (and|or|if)|share (to|if|this)|tag a friend|comment (yes|amen)|type yes)/i;
 function initChk(){
@@ -613,9 +681,9 @@ function initChk(){
 }
 function updChk(){
   if(!$('a0'))return;
-  const n=slides[cur].txt.trim().split(/\s+/).filter(Boolean).length,tags=($('c5').value.match(/#\S+/g)||[]).length;
+  const card=$('lay').value==='card',n=(card?slides[cur].txt.split('\n').slice(2).join(' '):slides[cur].txt).trim().split(/\s+/).filter(Boolean).length,tags=($('c5').value.match(/#\S+/g)||[]).length;
   const all=['c1','c2','c3','c4'].map(k=>$(k).value).join(' ')+' '+slides.map(q=>q.txt).join(' ');
-  const A=[[n>0&&n<=14,'Text on the image is short ('+n+' words)'],[tags<=3,'3 hashtags or fewer ('+tags+')'],[!BAIT.test(all),'No “like or share” engagement bait']];
+  const A=[[card?(n>0&&n<=60):(n>0&&n<=14),card?'Description is short ('+n+' words)':'Text on the image is short ('+n+' words)'],[tags<=3,'3 hashtags or fewer ('+tags+')'],[!BAIT.test(all),'No “like or share” engagement bait']];
   A.forEach((a,i)=>{const d=$('a'+i);d.textContent=(a[0]?'✓ ':'⚠ ')+a[1];d.className='ck '+(a[0]?'ok':'warn')});
   $('chkmsg').textContent=A.every(a=>a[0])&&MAN.every((m,i)=>$('m'+i).checked)?'Looks good. You’re ready to post.':'Tick each item and fix any warnings before posting.';
 }
@@ -631,7 +699,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})});
   }).catch(()=>{});
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)toast('A new version is ready. Reload to use it.')});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)showUpdate()});
 }
 loadFonts().then(()=>draw());
 loadDraft();

@@ -115,6 +115,7 @@ input[type=number],input[type=date]{width:100%;padding:8px 10px;border:1px solid
 .upd button{background:var(--accent);color:var(--accent-ink);border:0;font-weight:700;padding:8px 14px}
 .stripbar #menub{min-width:44px;font-weight:700}
 @media(min-width:860px){.sheet{align-items:center}.sheetbox{border-radius:18px}.upd{bottom:24px;left:auto;right:24px;max-width:360px}}
+.stripbar #undo,.stripbar #redo{min-width:44px;font-weight:700;font-size:1.1rem}
 </style>
 </head>
 <body>
@@ -149,7 +150,11 @@ input[type=number],input[type=date]{width:100%;padding:8px 10px;border:1px solid
     <select id="fmt"><optgroup label="Feed posts"><option value="1080x1080">Square 1:1 (Facebook, Instagram)</option><option value="1080x1350">Portrait 4:5 (Instagram, Facebook)</option></optgroup><optgroup label="Vertical"><option value="1080x1920">Story, Reel, Short or TikTok cover (9:16)</option></optgroup><optgroup label="Widescreen"><option value="1280x720">YouTube thumbnail (16:9)</option><option value="1200x630">Link preview (Facebook, X)</option></optgroup></select>
     <p class="hint" id="ptip" style="text-align:left;margin:8px 0 0"></p>
   </div>
-<div class="card"><h2>Slides</h2><p class="help" id="slideinfo"></p>
+<div class="card"><h2>Spot the detail</h2><p class="help">Circle, point at or zoom into a detail. Tap a mark to select it, then drag it in the preview.</p>
+    <div class="tools" style="justify-content:flex-start;margin:0"><button id="mkc">Circle</button><button id="mka">Arrow</button><button id="mkz">Zoom</button></div>
+    <div class="row"><div><label for="mkcol">Mark color</label><input id="mkcol" type="color" value="#ff3b30"></div><div><label for="mksz">Mark size</label><input id="mksz" type="range" min="4" max="30" value="10"></div></div>
+    <div class="tools" style="justify-content:flex-start;margin:8px 0 0"><button id="mkrot">Turn arrow</button><button id="mkdel">Remove selected</button><button id="mkclr">Clear all</button></div></div>
+  <div class="card"><h2>Slides</h2><p class="help" id="slideinfo"></p>
     <div class="tools" style="justify-content:flex-start;margin:0"><button id="dup">Duplicate</button><button id="mvl" aria-label="Move slide earlier">Move earlier</button><button id="mvr" aria-label="Move slide later">Move later</button><button id="del">Delete</button></div></div>
 </section>
 <section class="panel" data-p="text" role="tabpanel">
@@ -188,7 +193,7 @@ input[type=number],input[type=date]{width:100%;padding:8px 10px;border:1px solid
     <label for="wm">Watermark text</label>
     <input id="wm" type="text" value="@Roam&amp;Meals" placeholder="@YourPage">
     <label for="wpos">Watermark position</label>
-    <select id="wpos"><option value="tl">Top left</option><option value="tc">Top center</option><option value="tr">Top right</option><option value="ml">Middle left</option><option value="mc">Center</option><option value="mr">Middle right</option><option value="bl">Bottom left</option><option value="bc">Bottom center</option><option value="br">Bottom right</option></select>
+    <select id="wpos"><option value="tl">Top left</option><option value="tc">Top center</option><option value="tr" selected>Top right</option><option value="ml">Middle left</option><option value="mc">Center</option><option value="mr">Middle right</option><option value="bl">Bottom left</option><option value="bc">Bottom center</option><option value="br">Bottom right</option></select>
   </div>
 </section>
 <section class="panel" data-p="cap" role="tabpanel">
@@ -211,6 +216,7 @@ input[type=number],input[type=date]{width:100%;padding:8px 10px;border:1px solid
 <div class="card"><h2>Save</h2><p class="help">Save the slide you’re viewing, or every slide at once.</p>
     <button class="primary" id="dl">Save this slide</button>
     <button id="dlall" style="width:100%;margin-top:8px;display:none">Save all slides</button>
+    <button id="dlsizes" style="width:100%;margin-top:8px">Save this post in all sizes</button>
     <button id="newpost" style="width:100%;margin-top:8px">Start a new post</button>
     <p class="hint">Tip: your own photos and your own commentary keep your channel original and safer for monetization on any platform.</p></div>
 </section>
@@ -227,15 +233,15 @@ input[type=number],input[type=date]{width:100%;padding:8px 10px;border:1px solid
 </section>
 </div>
 <div class="stage"><div class="card pv">
-  <canvas id="c" width="1080" height="1080" aria-label="Post preview"></canvas>
+  <canvas id="c" width="1080" height="1080" role="img" aria-label="Post preview"></canvas>
   <p class="hint" id="status">Add a photo to begin. Your preview appears here.</p>
-  <div class="stripbar"><div class="strip" id="strip" role="group" aria-label="Slides"></div><button id="add" aria-label="Add slide">+</button><button id="menub" aria-label="More options" aria-haspopup="dialog">⋯</button></div>
+  <div class="stripbar"><button id="undo" aria-label="Undo" title="Undo" disabled>↶</button><button id="redo" aria-label="Redo" title="Redo" disabled>↷</button><div class="strip" id="strip" role="group" aria-label="Slides"></div><button id="add" aria-label="Add slide">+</button><button id="menub" aria-label="More options" aria-haspopup="dialog">⋯</button></div>
 </div></div>
 </div>
 <div class="sheet" id="sheet" hidden><div class="sheetbox" role="dialog" aria-label="App menu">
   <h2>Menu</h2>
   <button id="mnew">Start a new post</button>
-  <p class="help">Clears the slides, photos and caption. Your style settings, templates and log are kept.</p>
+  <p class="help">Clears the slides, photos and caption. Your style settings, templates and log are kept. You can undo it until you close or refresh the app.</p>
   <button id="mupd">Update app</button>
   <p class="help">Gets the latest version of the app. Your draft and log are kept.</p>
   <p class="hint" id="ver"></p>
@@ -291,6 +297,29 @@ function drawCard(s,W,H,PH){
   const wm=$('wm').value.trim();
   if(wm){x.textAlign='center';x.textBaseline='bottom';x.font=`700 ${Math.round(W*.027)}px ${FONTS.sans}`;x.fillText(wm,W/2,H-Math.round(H*.02))}
 }
+let selM=-1;
+function drawMarks(s,W,H,PH,live){
+  s.marks.forEach((m,i)=>{
+    const px=m.x*W,py=m.y*H,r=Math.max(m.r*W,12),lw=Math.max(5,W*.007);
+    let tmp=null;
+    if(m.t==='zoom'){tmp=document.createElement('canvas');tmp.width=tmp.height=Math.ceil(r*2);tmp.getContext('2d').drawImage(c,px-r,py-r,r*2,r*2,0,0,r*2,r*2)}
+    x.save();x.lineWidth=lw;x.strokeStyle=m.col;x.fillStyle=m.col;x.lineCap='round';x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=W*.012;
+    if(m.t==='circle'){x.beginPath();x.arc(px,py,r,0,7);x.stroke()}
+    else if(m.t==='arrow'){
+      const a=m.a*Math.PI/180,L=r*2.4,tx=px+Math.cos(a)*L,ty=py+Math.sin(a)*L,hd=Math.max(r*.7,W*.03),b=Math.atan2(py-ty,px-tx);
+      x.beginPath();x.moveTo(tx,ty);x.lineTo(px,py);x.stroke();
+      x.beginPath();x.moveTo(px,py);x.lineTo(px-hd*Math.cos(b-.45),py-hd*Math.sin(b-.45));x.lineTo(px-hd*Math.cos(b+.45),py-hd*Math.sin(b+.45));x.closePath();x.fill();
+    }else{
+      const R=W*.17,mg=W*.02,lo=R+mg,hiY=Math.max(lo,PH-R-mg),ix=Math.min(W-lo,Math.max(lo,m.x<.5?W*.74:W*.26)),iy=Math.min(hiY,Math.max(lo,m.y<.5?PH*.7:PH*.3));
+      x.globalAlpha=.75;x.beginPath();x.moveTo(px,py);x.lineTo(ix,iy);x.stroke();x.globalAlpha=1;
+      x.save();x.shadowBlur=0;x.beginPath();x.arc(ix,iy,R,0,7);x.clip();x.drawImage(tmp,0,0,tmp.width,tmp.height,ix-R,iy-R,R*2,R*2);x.restore();
+      x.beginPath();x.arc(ix,iy,R,0,7);x.lineWidth=lw*1.3;x.stroke();
+      x.lineWidth=lw;x.beginPath();x.arc(px,py,r,0,7);x.stroke();
+    }
+    if(live&&i===selM){x.shadowBlur=0;x.setLineDash([10,8]);x.strokeStyle='#fff';x.lineWidth=3;x.beginPath();x.arc(px,py,r+lw*2.5,0,7);x.stroke()}
+    x.restore();
+  });
+}
 function pill(t,px,py,W){
   if(!t)return;const fz=Math.round(W*.03);x.font='700 '+fz+'px '+FONTS.sans;
   const w=x.measureText(t).width+fz*1.2,h=fz*1.7;
@@ -305,7 +334,7 @@ function mkMips(im){
   }
   return L;
 }
-const mk=()=>({img:null,mips:null,o1:{x:0,y:0},img2:null,mips2:null,o2:{x:0,y:0},zoom:100,dim:0,txt:''});
+const mk=()=>({img:null,mips:null,o1:{x:0,y:0},img2:null,mips2:null,o2:{x:0,y:0},marks:[],zoom:100,dim:0,txt:''});
 let slides=[mk()],cur=0;slides[0].txt=$('txt').value;
 const ids=['font','align','pos','style','size','op','tc','bc','caps','num','wm','wpos','fmt','hl','hc','lab1','lab2'];
 function sync(){const s=slides[cur];s.txt=$('txt').value;s.zoom=+$('zoom').value;s.dim=+$('dim').value;draw()}
@@ -323,18 +352,24 @@ $('lay').addEventListener('input',()=>draw());
 let drag=null;
 c.addEventListener('pointerdown',e=>{
   const s=slides[cur],r=c.getBoundingClientRect(),k=c.width/r.width,px=(e.clientX-r.left)*k,py=(e.clientY-r.top)*k,L=$('lay').value;
+  let hi=-1,best=1e9;
+  s.marks.forEach((m,i)=>{const d=Math.hypot(px-m.x*c.width,py-m.y*c.height),th=Math.max(m.r*c.width*1.3,c.width*.06);if(d<th&&d<best){best=d;hi=i}});
+  if(hi>=0){selM=hi;drag={mark:s.marks[hi]};try{c.setPointerCapture(e.pointerId)}catch(_){}c.style.cursor='grabbing';draw();return}
+  if(selM!==-1){selM=-1;draw()}
   const w=L==='side'?(px>c.width/2?2:1):L==='stack'?(py>c.height/2?2:1):1,o=w===2?s.o2:s.o1;
-  drag={x:e.clientX,y:e.clientY,ox:o.x,oy:o.y,o,w};c.setPointerCapture(e.pointerId);c.style.cursor='grabbing';
+  drag={x:e.clientX,y:e.clientY,ox:o.x,oy:o.y,o,w};try{c.setPointerCapture(e.pointerId)}catch(_){}c.style.cursor='grabbing';
 });
 c.addEventListener('pointermove',e=>{
-  const s=slides[cur];if(!drag||!(drag.w===2?s.img2:s.img))return;
+  if(!drag)return;
+  if(drag.mark){const r=c.getBoundingClientRect();drag.mark.x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));drag.mark.y=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height));draw();return}
+  const s=slides[cur];if(!(drag.w===2?s.img2:s.img))return;
   const k=c.width/c.getBoundingClientRect().width;
   drag.o.x=drag.ox+(e.clientX-drag.x)*k;drag.o.y=drag.oy+(e.clientY-drag.y)*k;draw();
 });
 c.addEventListener('pointerup',()=>{drag=null;c.style.cursor='grab'});
 
 function select(i){
-  cur=i;const s=slides[i];
+  cur=i;selM=-1;const s=slides[i];
   $('txt').value=s.txt;$('zoom').value=s.zoom;$('dim').value=s.dim;$('file').value='';$('file2').value='';
   $('status').textContent=s.img?'Drag the preview to reframe your photo.':'Add a photo for this slide.';
   renderStrip();draw();
@@ -348,7 +383,7 @@ function renderStrip(){
   $('add').disabled=$('dup').disabled=slides.length>=10;
 }
 $('add').onclick=()=>{if(slides.length>=10){toast('A carousel can have up to 10 slides');return}slides.splice(cur+1,0,mk());select(cur+1)};
-$('dup').onclick=()=>{if(slides.length>=10){toast('A carousel can have up to 10 slides');return}slides.splice(cur+1,0,{...slides[cur],o1:{...slides[cur].o1},o2:{...slides[cur].o2}});select(cur+1)};
+$('dup').onclick=()=>{if(slides.length>=10){toast('A carousel can have up to 10 slides');return}slides.splice(cur+1,0,{...slides[cur],o1:{...slides[cur].o1},o2:{...slides[cur].o2},marks:slides[cur].marks.map(m=>({...m}))});select(cur+1)};
 $('del').onclick=()=>{if(slides.length<2)return;slides.splice(cur,1);select(Math.min(cur,slides.length-1))};
 $('mvl').onclick=()=>{if(cur<1)return;[slides[cur-1],slides[cur]]=[slides[cur],slides[cur-1]];select(cur-1)};
 $('mvr').onclick=()=>{if(cur>=slides.length-1)return;[slides[cur+1],slides[cur]]=[slides[cur],slides[cur+1]];select(cur+1)};
@@ -367,7 +402,7 @@ function wrapText(t,maxW){
   return out;
 }
 function draw(s=slides[cur]){
-  if(arguments.length===0)scheduleSave();
+  if(arguments.length===0){scheduleSave();scheduleHist()}
   const [W,H]=$('fmt').value.split('x').map(Number);
   c.width=W;c.height=H;$('ptip').textContent=TIPS[$('fmt').value]||'';
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
@@ -382,6 +417,7 @@ function draw(s=slides[cur]){
   const dim=s.dim/100;
   if(dim>0){x.fillStyle=`rgba(0,0,0,${dim})`;x.fillRect(0,0,W,PH)}
 
+  drawMarks(s,W,H,PH,arguments.length===0);
   if(L==='side'||L==='stack'){
     const m=Math.round(W*.02),hw=(W-gap)/2,hh=(H-gap)/2;
     pill($('lab1').value.trim(),m,m,W);
@@ -489,7 +525,7 @@ async function saveOne(blob,name){
 const cancelled=e=>e&&(e.name==='AbortError'||e.code==='declined');
 $('dl').onclick=async()=>{
   const b=$('dl'),o='Save this slide';
-  try{await saveOne(await png(),'slide-'+(cur+1)+'.png');flash(b,'Saved',o)}
+  try{draw(slides[cur]);const bl=await png();draw();await saveOne(bl,'slide-'+(cur+1)+'.png');flash(b,'Saved',o)}
   catch(e){flash(b,cancelled(e)?'Save cancelled':'Couldn’t save. Please try again',o)}
 };
 $('dlall').onclick=async()=>{
@@ -521,7 +557,8 @@ const TEMPLATES=[
  {name:'Movie card',note:'Photo on top, info card below',set:{...L1,fmt:'1080x1350',lay:'card',bc:'#ffffff',tc:'#111111'},txt:'Movie title\nDir. Director name (year)\nWrite a short description of the movie in two or three sentences.',cap:{c4:'Have you watched this one?',c5:'#MovieRecommendations #Cinephile'}},
  {name:'Recipe card',note:'Dish, movie and ingredients',set:{...L1,fmt:'1080x1350',lay:'card',bc:'#fff7ec',tc:'#2a1a0a',font:'poppins'},txt:'Dish name\nFrom the movie: Movie title\nIngredients: list them here. Steps: write 3 short steps.',cap:{c4:'Would you cook this?',c5:'#MovieRecipes #FoodFromMovies'}},
  {name:'Movie review card',note:'Rating and short review',set:{...L1,fmt:'1080x1350',lay:'card',bc:'#111111',tc:'#ffffff'},txt:'Movie title\nMy rating: 4/5. Dir. Director name (year)\nWrite your honest review in two or three sentences. What worked and what did not?',cap:{c4:'What would you rate it?',c5:'#MovieReview #Cinephile'}},
- {name:'This or that poll',note:'Split screen vote',set:{...L1,fmt:'1080x1080',lay:'side',lab1:'Option A',lab2:'Option B',size:70},txt:'Which one would you pick?',cap:{c4:'A or B? Tell us your pick.',c5:'#ThisOrThat #Movies'}}
+ {name:'This or that poll',note:'Split screen vote',set:{...L1,fmt:'1080x1080',lay:'side',lab1:'Option A',lab2:'Option B',size:70},txt:'Which one would you pick?',cap:{c4:'A or B? Tell us your pick.',c5:'#ThisOrThat #Movies'}},
+ {name:'Spot the detail',note:'Circle or zoom into a detail',set:{...L1,fmt:'1080x1350',size:72},txt:'Can you spot the detail?',cap:{c4:'Did you notice it the first time?',c5:'#MovieDetails #DidYouNotice'}}
 ];
 function getTpls(){try{return JSON.parse(localStorage.getItem('rm-tpls')||'[]')}catch(e){return[]}}
 function putTpls(l){try{localStorage.setItem('rm-tpls',JSON.stringify(l))}catch(e){}}
@@ -623,7 +660,7 @@ async function idbSet(k,v){const db=await idb();return new Promise((ok,no)=>{con
 async function idbGet(k){const db=await idb();return new Promise((ok,no)=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>{db.close();ok(q.result)};q.onerror=()=>no(q.error)})}
 function scheduleSave(){if(!draftReady)return;clearTimeout(saveT);saveT=setTimeout(saveDraft,700)}
 async function saveDraft(){
-  try{await idbSet('draft',{cur,slides:slides.map(q=>({blob:q.blob||null,blob2:q.blob2||null,o1:q.o1,o2:q.o2,zoom:q.zoom,dim:q.dim,txt:q.txt}))})}catch(e){}
+  try{await idbSet('draft',{cur,slides:slides.map(q=>({blob:q.blob||null,blob2:q.blob2||null,o1:q.o1,o2:q.o2,marks:q.marks,zoom:q.zoom,dim:q.dim,txt:q.txt}))})}catch(e){}
 }
 const blobImg=b=>new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(b);im.onload=()=>{URL.revokeObjectURL(u);ok(im)};im.onerror=no;im.src=u});
 async function loadDraft(){
@@ -632,7 +669,7 @@ async function loadDraft(){
     if(d&&d.slides&&d.slides.length){
       const out=[];
       for(const q of d.slides){
-        const t=mk();t.zoom=q.zoom;t.dim=q.dim;t.txt=q.txt;t.o1=q.o1||t.o1;t.o2=q.o2||t.o2;
+        const t=mk();t.zoom=q.zoom;t.dim=q.dim;t.txt=q.txt;t.o1=q.o1||t.o1;t.o2=q.o2||t.o2;t.marks=q.marks||[];
         try{if(q.blob){const im=await blobImg(q.blob);t.img=im;t.mips=mkMips(im);t.blob=q.blob}}catch(e){}
         try{if(q.blob2){const im=await blobImg(q.blob2);t.img2=im;t.mips2=mkMips(im);t.blob2=q.blob2}}catch(e){}
         out.push(t);
@@ -640,13 +677,13 @@ async function loadDraft(){
       slides=out;cur=Math.min(d.cur||0,slides.length-1);select(cur);
     }
   }catch(e){}
-  draftReady=true;
+  draftReady=true;resetHist();
 }
 $('newpost').onclick=()=>{
   slides=[mk()];cur=0;$('txt').value='';['c1','c2','c3','c4','c5','c6'].forEach(k=>$(k).value='');
   select(0);build();updChk();persist();toast('Started a new post. Your style settings are kept.');
 };
-const APP_VERSION='1.9 (cache rms-v9)';
+const APP_VERSION='1.13 (cache rms-v13)';
 $('ver').textContent='Version '+APP_VERSION;
 const sheet=$('sheet');
 $('menub').onclick=()=>{sheet.hidden=false};
@@ -672,6 +709,61 @@ async function hardRefresh(){
   }catch(e){toast('Couldn’t reach the server. Try again when you are online.')}
 }
 $('mupd').onclick=hardRefresh;
+function addMark(t){
+  const q=slides[cur];if(q.marks.length>=8){toast('Up to 8 marks per slide');return}
+  $('mksz').value=t==='zoom'?7:10;
+  q.marks.push({t,x:.5,y:.4,r:$('mksz').value/100*.9,col:$('mkcol').value,a:45});
+  selM=q.marks.length-1;draw();
+}
+$('mkc').onclick=()=>addMark('circle');$('mka').onclick=()=>addMark('arrow');$('mkz').onclick=()=>addMark('zoom');
+$('mkrot').onclick=()=>{const m=slides[cur].marks[selM];if(m&&m.t==='arrow'){m.a=(m.a+45)%360;draw()}else toast('Select an arrow first')};
+$('mkdel').onclick=()=>{if(selM<0){toast('Tap a mark first');return}slides[cur].marks.splice(selM,1);selM=-1;draw()};
+$('mkclr').onclick=()=>{slides[cur].marks=[];selM=-1;draw()};
+$('mksz').addEventListener('input',()=>{const m=slides[cur].marks[selM];if(m){m.r=$('mksz').value/100*.9;draw()}});
+$('mkcol').addEventListener('input',()=>{const m=slides[cur].marks[selM];if(m){m.col=$('mkcol').value;draw()}});
+$('dlsizes').onclick=async()=>{
+  const b=$('dlsizes'),o='Save this post in all sizes',keep=$('fmt').value,SZ=[['1080x1080','square'],['1080x1350','portrait'],['1080x1920','story']];
+  try{
+    b.textContent='Preparing…';const fs=[];
+    for(const [v,n] of SZ){$('fmt').value=v;draw(slides[cur]);fs.push({name:'slide-'+(cur+1)+'-'+n+'.png',blob:await png()})}
+    $('fmt').value=keep;draw();
+    const list=fs.map(f=>new File([f.blob],f.name,{type:'image/png'}));
+    if(typeof claude==='undefined'&&navigator.canShare&&navigator.canShare({files:list})){
+      try{await navigator.share({files:list});flash(b,'Shared',o);return}catch(e){if(cancelled(e)){flash(b,'Save cancelled',o);return}}
+    }
+    const zip=zipStore(await Promise.all(fs.map(async f=>({name:f.name,data:new Uint8Array(await f.blob.arrayBuffer())}))));
+    await saveOne(zip,'sizes-'+Date.now()+'.zip');flash(b,'Saved',o);
+  }catch(e){$('fmt').value=keep;draw();flash(b,cancelled(e)?'Save cancelled':'Couldn’t save. Please try again',o)}
+};
+const CTL=[...ids,'lay','c1','c2','c3','c4','c5','c6'];
+const imgIds=new WeakMap();let imgN=0,hist=[],hi=-1,histT;
+const iid=o=>o?(imgIds.get(o)||(imgIds.set(o,++imgN),imgN)):0;
+const ctlVals=()=>CTL.map(k=>{const e=$(k);return e.type==='checkbox'?e.checked:e.value});
+const cp=q=>({...q,o1:{...q.o1},o2:{...q.o2},marks:q.marks.map(m=>({...m}))});
+const stateKey=()=>JSON.stringify([ctlVals(),slides.map(q=>[iid(q.img),iid(q.img2),q.o1,q.o2,q.marks,q.zoom,q.dim,q.txt])]);
+function updHist(){$('undo').disabled=hi<=0;$('redo').disabled=hi>=hist.length-1}
+function scheduleHist(){clearTimeout(histT);histT=setTimeout(commitNow,500)}
+function commitNow(){
+  clearTimeout(histT);const k=stateKey();
+  if(hist[hi]&&hist[hi].k===k)return;
+  hist.splice(hi+1);hist.push({k,cur,ctl:ctlVals(),slides:slides.map(cp)});
+  if(hist.length>60)hist.shift();
+  hi=hist.length-1;updHist();
+}
+function resetHist(){clearTimeout(histT);hist=[];hi=-1;commitNow()}
+function applySnap(sn){
+  CTL.forEach((k,i)=>{const e=$(k);if(e.type==='checkbox')e.checked=sn.ctl[i];else e.value=sn.ctl[i]});
+  slides=sn.slides.map(cp);cur=Math.min(sn.cur,slides.length-1);
+  select(cur);build();persist();
+}
+function undo(){commitNow();if(hi<=0)return;hi--;applySnap(hist[hi]);updHist();toast('Undone')}
+function redo(){commitNow();if(hi>=hist.length-1)return;hi++;applySnap(hist[hi]);updHist();toast('Redone')}
+$('undo').onclick=undo;$('redo').onclick=redo;
+document.addEventListener('keydown',e=>{
+  const t=e.target;if((t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))||!(e.ctrlKey||e.metaKey))return;
+  const k=e.key.toLowerCase();
+  if(k==='z'&&!e.shiftKey){e.preventDefault();undo()}else if((k==='z'&&e.shiftKey)||k==='y'){e.preventDefault();redo()}
+});
 const MAN=['I checked the fact with a reliable source','I added my own take or my own photo','I named the movie or dish'];
 const BAIT=/(like (and|or|if)|share (to|if|this)|tag a friend|comment (yes|amen)|type yes)/i;
 function initChk(){
@@ -692,7 +784,8 @@ const KEYS=['txt',...ids,'c1','c2','c3','c4','c5','c6'];
 function persist(){try{const o={};KEYS.forEach(k=>{const e=$(k);o[k]=e.type==='checkbox'?e.checked:e.value});localStorage.setItem('rm-studio',JSON.stringify(o))}catch(e){}}
 function restore(){try{const o=JSON.parse(localStorage.getItem('rm-studio')||'null');if(!o)return;KEYS.forEach(k=>{if(!(k in o))return;const e=$(k);if(e.type==='checkbox')e.checked=o[k];else e.value=o[k]})}catch(e){}}
 document.addEventListener('input',persist);
-restore();if($('wm').value==='@roam&Meals')$('wm').value='@Roam&Meals';slides[0].txt=$('txt').value;
+restore();try{if(!localStorage.getItem('rm-m1')){if($('wpos').value==='tl')$('wpos').value='tr';localStorage.setItem('rm-m1','1')}}catch(e){}
+if($('wm').value==='@roam&Meals')$('wm').value='@Roam&Meals';slides[0].txt=$('txt').value;
 initPlan();initChk();renderStrip();draw();build();renderTpls();
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   const had=!!navigator.serviceWorker.controller;
@@ -703,6 +796,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 }
 loadFonts().then(()=>draw());
 loadDraft();
+resetHist();
 </script>
 </body>
 </html>
